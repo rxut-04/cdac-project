@@ -18,6 +18,27 @@ export function PublicRepoView({ owner, repoName, onBackHome, onLogin }: PublicR
   const [repo, setRepo] = useState<RepositoryItem | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [accessRequested, setAccessRequested] = useState(false);
+  const [requestingAccess, setRequestingAccess] = useState(false);
+  const [accessFeedback, setAccessFeedback] = useState<string | null>(null);
+
+  const handleRequestAccess = async () => {
+    if (requestingAccess || accessRequested) return;
+    setRequestingAccess(true);
+    setAccessFeedback(null);
+    try {
+      const { data } = await api.post(
+        `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/request-access`,
+        { message: `Requesting access to private repository @${owner}/${repoName}` }
+      );
+      setAccessRequested(true);
+      setAccessFeedback(data?.message || `Access request sent to @${owner}`);
+    } catch (err: any) {
+      setAccessFeedback(err?.response?.data?.error || "Sign in first to request access.");
+    } finally {
+      setRequestingAccess(false);
+    }
+  };
   const storedUser = authApi.getStoredUser();
 
   useEffect(() => {
@@ -64,7 +85,7 @@ export function PublicRepoView({ owner, repoName, onBackHome, onLogin }: PublicR
           <p className="text-xs font-mono text-foreground/60">
             {error || `${owner}/${repoName} does not exist or is private.`}
           </p>
-          <div className="flex items-center justify-center gap-3 pt-2">
+          <div className="flex items-center justify-center gap-3 pt-2 flex-wrap">
             <button
               type="button"
               onClick={onBackHome}
@@ -75,6 +96,15 @@ export function PublicRepoView({ owner, repoName, onBackHome, onLogin }: PublicR
             </button>
             <button
               type="button"
+              onClick={handleRequestAccess}
+              disabled={requestingAccess || accessRequested}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md border border-accent-pro/50 bg-accent-pro/10 hover:bg-accent-pro/20 text-accent-pro text-xs font-mono font-medium disabled:opacity-60"
+            >
+              {requestingAccess ? <BarsSpinner size={12} /> : <Lock className="size-3.5" />}
+              <span>{accessRequested ? "Access Requested" : "Request Access"}</span>
+            </button>
+            <button
+              type="button"
               onClick={onLogin}
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-accent-pro text-white text-xs font-medium"
             >
@@ -82,6 +112,9 @@ export function PublicRepoView({ owner, repoName, onBackHome, onLogin }: PublicR
               <span>Sign In</span>
             </button>
           </div>
+          {accessFeedback && (
+            <p className="text-xs font-mono text-emerald-400 pt-1">{accessFeedback}</p>
+          )}
         </div>
       </div>
     );

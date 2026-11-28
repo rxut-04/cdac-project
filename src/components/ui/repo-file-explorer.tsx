@@ -404,7 +404,25 @@ export function RepoFileExplorer({
   );
   const [shareCopied, setShareCopied] = useState(false);
   const [liveUrlCopied, setLiveUrlCopied] = useState(false);
+  const [accessRequested, setAccessRequested] = useState(false);
+  const [requestingAccess, setRequestingAccess] = useState(false);
   const backendOrigin = (api.defaults.baseURL || "https://mygit-backend-y27o.onrender.com/api").replace(/\/api\/?$/, "");
+
+  const handleRequestAccess = async () => {
+    if (requestingAccess || accessRequested) return;
+    setRequestingAccess(true);
+    try {
+      await api.post(
+        `/repos/${encodeURIComponent(ownerUsername)}/${encodeURIComponent(currentRepoName)}/request-access`,
+        { message: `Requesting access to @${ownerUsername}/${currentRepoName}` }
+      );
+      setAccessRequested(true);
+    } catch (err: any) {
+      alert(err?.response?.data?.error || "Sign in to request repository access");
+    } finally {
+      setRequestingAccess(false);
+    }
+  };
   const [chatOpen, setChatOpen] = useState(true);
   const [chatInput, setChatInput] = useState("");
   const [chatLoading, setChatLoading] = useState(false);
@@ -1395,6 +1413,28 @@ export function RepoFileExplorer({
                 </Badge>
               );
             })()}
+            {!isOwner && (
+              <button
+                type="button"
+                onClick={handleRequestAccess}
+                disabled={requestingAccess || accessRequested}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-mono font-medium transition-all shadow-xs ${
+                  accessRequested
+                    ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-400"
+                    : "border-accent-pro/50 bg-accent-pro/10 hover:bg-accent-pro/20 text-accent-pro"
+                }`}
+                title="Send an access request notification to the repository owner"
+              >
+                {requestingAccess ? (
+                  <BarsSpinner size={12} />
+                ) : accessRequested ? (
+                  <Check className="size-3.5" />
+                ) : (
+                  <Lock className="size-3.5" />
+                )}
+                <span>{accessRequested ? "Access requested" : "Request Access"}</span>
+              </button>
+            )}
             {/* Share Read-Only Link Button */}
             <button
               type="button"
@@ -3009,15 +3049,17 @@ export function RepoFileExplorer({
               </div>
 
               <div className="flex items-center gap-2 shrink-0 flex-wrap">
-                <button
-                  type="button"
-                  onClick={analyzeProjectForDeployment}
-                  disabled={analyzingProject}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-border/50 hover:bg-foreground/5 text-xs font-mono text-foreground/65 hover:text-foreground disabled:opacity-50 transition-colors"
-                >
-                  {analyzingProject ? <BarsSpinner size={12} /> : <Sparkles className="size-3" />}
-                  <span>Re-scan</span>
-                </button>
+                {isOwner && (
+                  <button
+                    type="button"
+                    onClick={analyzeProjectForDeployment}
+                    disabled={analyzingProject}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-border/50 hover:bg-foreground/5 text-xs font-mono text-foreground/65 hover:text-foreground disabled:opacity-50 transition-colors"
+                  >
+                    {analyzingProject ? <BarsSpinner size={12} /> : <Sparkles className="size-3" />}
+                    <span>Re-scan</span>
+                  </button>
+                )}
                 {activeDeployment?.status === "LIVE" && activeDeployment?.liveUrl && (
                   <a
                     href={`${backendOrigin}${activeDeployment.liveUrl}`}

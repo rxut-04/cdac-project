@@ -542,7 +542,7 @@ export function DashboardPage({
   // -------------------------------------------------------------
   const [newRepoName, setNewRepoName] = useState("");
   const [newRepoDesc, setNewRepoDesc] = useState("");
-  const [newRepoPrivate, setNewRepoPrivate] = useState(false);
+  const [newRepoPrivate, setNewRepoPrivate] = useState(true);
   const [initReadme, setInitReadme] = useState(true);
   const [initGitignore, setInitGitignore] = useState(false);
   const [initLicense, setInitLicense] = useState(false);
