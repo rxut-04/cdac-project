@@ -17,6 +17,7 @@ import {
 import { MobileNav } from "@/components/ui/navbar";
 import { Signature } from "@/components/signature";
 import { ElevenLabsOrb } from "@/components/ui/elevenlabs-orb";
+import { FluidTyping } from "@/components/fluid-typing";
 import { cn } from "@/lib/utils";
 
 const mygitComparisonData: ComparisonData = {
@@ -260,6 +261,23 @@ export default function DemoOne({
         <div id="compare" className="w-full flex justify-center scroll-mt-24">
           <CompareUILib data={mygitComparisonData} />
         </div>
+
+        {/* Fluid Quote Banner */}
+        <section className="w-full max-w-7xl mx-auto px-4 sm:px-8 pb-16 sm:pb-24">
+          <div className="w-full h-[300px] sm:h-[380px] rounded-2xl overflow-hidden border border-neutral-200 dark:border-neutral-800 shadow-xl">
+            <FluidTyping
+              text={["Every commit is a promise to your future self. Keep it on your own machine."]}
+              palette="graphite"
+              theme={theme}
+              typingMode="auto"
+              autoType={true}
+            >
+              <span className="justify-self-end text-right text-xs sm:text-sm font-mono tracking-wider text-neutral-600 dark:text-neutral-400 opacity-0 translate-y-1 transition-all duration-500 [[data-fluid-typing-state='holding']_&]:opacity-80 [[data-fluid-typing-state='holding']_&]:translate-y-0 [[data-fluid-typing-state='done']_&]:opacity-80 [[data-fluid-typing-state='done']_&]:translate-y-0">
+                -My Git
+              </span>
+            </FluidTyping>
+          </div>
+        </section>
       </main>
 
       {/* Modern Wordmark Footer */}

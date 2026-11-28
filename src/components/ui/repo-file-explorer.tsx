@@ -12,8 +12,11 @@ import { CodeBlock } from "@/components/ui/code-block";
 import { DiffViewer, FileDiff } from "@/components/ui/diff-viewer";
 import { ReasoningThread, type ThreadMessage } from "@/components/ui/reasoning-thread";
 import { RepoAnalyticsTab } from "@/components/ui/repo-analytics-tab";
+import { AiChatEmptyShowcase, DeploymentsEmptyShowcase } from "@/components/ui/repo-empty-showcase";
 import { BarsSpinner } from "@/components/bars-spinner";
 import { Badge } from "@/components/badge";
+import { ChromaticButton } from "@/components/chromatic-button";
+import { RichButton } from "@/components/rich-button";
 import {
   ArrowLeft,
   GitBranch,
@@ -1404,18 +1407,18 @@ export function RepoFileExplorer({
               const liveDep = deploymentsList.find((d) => d.status === "LIVE" && d.liveUrl);
               if (!liveDep?.liveUrl) return null;
               return (
-                <Badge asChild variant="emerald" className="gap-1.5 px-3 py-1.5 font-mono hover:opacity-90 transition-opacity">
+                <RichButton asChild size="sm" color="emerald" className="font-mono">
                   <a
                     href={`${backendOrigin}${liveDep.liveUrl}`}
                     target="_blank"
                     rel="noreferrer"
                     title="Open live mygit Pages site"
                   >
-                    <span className="size-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                    <span className="size-1.5 rounded-full bg-emerald-300 animate-pulse" />
                     <span>Live Site</span>
                     <ExternalLink className="size-3" />
                   </a>
-                </Badge>
+                </RichButton>
               );
             })()}
             {!isOwner && (
@@ -1662,22 +1665,22 @@ export function RepoFileExplorer({
           </div>
 
           <div className="flex items-center gap-2 font-mono flex-wrap">
-            <Badge variant="emerald" className="gap-1.5 px-2.5 py-1 font-mono">
+            <RichButton type="button" size="sm" color="emerald" className="font-mono cursor-default">
               <Layers className="size-3" />
               <span>{files.length} files</span>
-            </Badge>
-            <Badge variant="sky" className="gap-1.5 px-2.5 py-1 font-mono">
+            </RichButton>
+            <RichButton type="button" size="sm" color="sky" className="font-mono cursor-default">
               <GitCommit className="size-3" />
               <span>{commits.length} commits</span>
-            </Badge>
-            <Badge variant="purple" className="gap-1.5 px-2.5 py-1 font-mono">
+            </RichButton>
+            <RichButton type="button" size="sm" color="purple" className="font-mono cursor-default">
               <GitPullRequest className="size-3" />
               <span>{pullRequests.length} PRs</span>
-            </Badge>
-            <Badge variant="amber" className="gap-1.5 px-2.5 py-1 font-mono">
+            </RichButton>
+            <RichButton type="button" size="sm" color="amber" className="font-mono cursor-default">
               <AlertCircle className="size-3" />
               <span>{issues.length} Issues</span>
-            </Badge>
+            </RichButton>
           </div>
         </div>
 
@@ -1973,18 +1976,15 @@ export function RepoFileExplorer({
                       Read-only view
                     </span>
                   )}
-                  <button
+                  <RichButton
                     type="button"
+                    size="sm"
+                    color={chatOpen ? "purple" : "default"}
                     onClick={() => setChatOpen((v) => !v)}
-                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md border text-xs font-medium cursor-pointer transition-colors ${
-                      chatOpen
-                        ? "border-accent-pro/50 bg-accent-pro/15 text-accent-pro"
-                        : "border-border/60 bg-background hover:bg-foreground/10 text-foreground"
-                    }`}
                   >
                     <Sparkles className="size-3" />
                     <span>{chatOpen ? "Hide AI" : "Ask AI"}</span>
-                  </button>
+                  </RichButton>
                 </div>
               </div>
               <CodeBlock
@@ -2017,30 +2017,12 @@ export function RepoFileExplorer({
 
                 <div className="flex-1 overflow-y-auto p-3.5 space-y-4">
                   {chatMessages.length === 0 ? (
-                    <div className="space-y-3 py-4">
-                      <p className="text-xs text-foreground/60 leading-relaxed">
-                        Ask anything about <span className="font-mono text-foreground">{ownerUsername}/{currentRepoName}</span>
-                        {selectedFile ? (
-                          <> or <span className="font-mono text-foreground">{selectedFile.path}</span></>
-                        ) : null}.
-                      </p>
-                      <div className="flex flex-wrap gap-1.5">
-                        {[
-                          selectedFile ? `Explain ${selectedFile.path}` : "Summarize this repository",
-                          "Find potential bugs",
-                          "How do I run this project?",
-                        ].map((prompt) => (
-                          <button
-                            key={prompt}
-                            type="button"
-                            onClick={() => handleAskRepo(prompt)}
-                            className="text-[11px] font-mono px-2.5 py-1 rounded-md border border-border/50 bg-background/60 hover:bg-foreground/10 text-foreground/75 text-left transition-colors"
-                          >
-                            {prompt}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
+                    <AiChatEmptyShowcase
+                      ownerUsername={ownerUsername}
+                      repoName={currentRepoName}
+                      selectedFilePath={selectedFile?.path}
+                      onSelectPrompt={(prompt) => handleAskRepo(prompt)}
+                    />
                   ) : (
                     <ReasoningThread messages={chatMessages} label="Repository AI Assistant" />
                   )}
@@ -2060,14 +2042,31 @@ export function RepoFileExplorer({
                     placeholder={selectedFile ? `Ask about ${selectedFile.path}...` : "Ask about this repo..."}
                     className="flex-1 min-w-0 px-3 py-1.5 rounded-md border border-border/50 bg-foreground/5 text-xs text-foreground font-mono outline-none focus:border-border"
                   />
-                  <button
+                  <ChromaticButton
                     type="submit"
-                    disabled={chatLoading || !chatInput.trim()}
-                    className="p-2 rounded-md bg-accent-pro text-white disabled:opacity-40 hover:opacity-90 transition-opacity shrink-0"
+                    disabled={chatLoading}
                     title="Send"
+                    color="#b126ff"
+                    colorMode="spectrum"
+                    speed={0.7}
+                    paused={false}
+                    phase={0}
+                    feather={100}
+                    projectionScale={174.7}
+                    intensity={1.4}
+                    grain={0.105}
+                    seed={7}
+                    borderRadius={50}
+                    hoverEffect="brighten"
+                    entrance="blur-up"
+                    entranceSpeed={1}
+                    entranceBlur={10}
+                    entranceDistance={20}
+                    entranceScale={0.65}
+                    className="!min-w-0 !w-9 !h-9 !min-h-0 !p-0 shrink-0 disabled:opacity-40"
                   >
                     {chatLoading ? <Loader2 className="size-3.5 animate-spin" /> : <Send className="size-3.5" />}
-                  </button>
+                  </ChromaticButton>
                 </form>
               </div>
             )}
@@ -3261,12 +3260,7 @@ export function RepoFileExplorer({
                         <p className="text-xs text-neutral-300">Starting deployment and streaming logs...</p>
                       </>
                     ) : (
-                      <>
-                        <p className="text-xs text-neutral-400">No deployment logs yet</p>
-                        <p className="text-[11px] max-w-sm">
-                          Click <span className="text-neutral-200">{deploymentsList.length > 0 ? "Re-deploy" : "Deploy"}</span> above to run a production deploy and stream logs.
-                        </p>
-                      </>
+                      <DeploymentsEmptyShowcase hasDeployments={deploymentsList.length > 0} />
                     )}
                   </div>
                 ) : (
@@ -3339,13 +3333,31 @@ export function RepoFileExplorer({
                     placeholder="Ask how to fix this error..."
                     className="flex-1 min-w-0 px-3 py-1.5 rounded-md border border-border/50 bg-foreground/5 text-xs text-foreground font-mono outline-none"
                   />
-                  <button
+                  <ChromaticButton
                     type="submit"
-                    disabled={troubleshootLoading || !troubleshootInput.trim()}
-                    className="p-2 rounded-md bg-accent-pro text-white disabled:opacity-40"
+                    disabled={troubleshootLoading}
+                    title="Send"
+                    color="#b126ff"
+                    colorMode="spectrum"
+                    speed={0.7}
+                    paused={false}
+                    phase={0}
+                    feather={100}
+                    projectionScale={174.7}
+                    intensity={1.4}
+                    grain={0.105}
+                    seed={7}
+                    borderRadius={50}
+                    hoverEffect="brighten"
+                    entrance="blur-up"
+                    entranceSpeed={1}
+                    entranceBlur={10}
+                    entranceDistance={20}
+                    entranceScale={0.65}
+                    className="!min-w-0 !w-9 !h-9 !min-h-0 !p-0 shrink-0 disabled:opacity-40"
                   >
                     {troubleshootLoading ? <Loader2 className="size-3.5 animate-spin" /> : <Send className="size-3.5" />}
-                  </button>
+                  </ChromaticButton>
                 </form>
               </div>
             )}
