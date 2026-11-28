@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Sparkles, Flame, Trophy } from "lucide-react";
 import { BarsSpinner } from "@/components/bars-spinner";
+import { RichButton } from "@/components/rich-button";
 import { api } from "@/lib/api";
 
 interface ContributionData {
@@ -156,27 +157,29 @@ export const ContributionHeatmap: React.FC<ContributionHeatmapProps> = ({
           </p>
         </div>
 
-        <div className="flex items-center gap-4 text-xs font-mono self-start sm:self-auto">
+        <div className="flex items-center gap-2.5 text-xs font-mono self-start sm:self-auto flex-wrap">
           {streak > 0 && (
-            <div className="flex items-center gap-1.5 text-amber-400 bg-amber-400/10 px-2.5 py-1 rounded-md border border-amber-400/20">
+            <RichButton type="button" size="sm" color="amber" className="text-xs font-mono cursor-default">
               <Flame className="size-3.5" />
               <span>{streak} day streak</span>
-            </div>
+            </RichButton>
           )}
           {longest > 1 && (
-            <div className="hidden md:flex items-center gap-1.5 text-purple-400 bg-purple-400/10 px-2.5 py-1 rounded-md border border-purple-400/20">
+            <RichButton type="button" size="sm" color="purple" className="hidden md:inline-flex text-xs font-mono cursor-default">
               <Trophy className="size-3.5" />
               <span>{longest} day best</span>
-            </div>
+            </RichButton>
           )}
           {onCreateRepo && (
-            <button
+            <RichButton
               type="button"
+              size="sm"
+              color="default"
               onClick={onCreateRepo}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium bg-foreground/10 text-foreground hover:bg-foreground/15 border border-border/50 transition-all"
+              className="text-xs"
             >
               <span>+ New Repository</span>
-            </button>
+            </RichButton>
           )}
         </div>
       </div>

@@ -6,6 +6,7 @@ import { api, repoApi, authApi, dashboardApi } from "@/lib/api";
 import { RepoFileExplorer } from "@/components/ui/repo-file-explorer";
 import { ContributionHeatmap } from "@/components/ui/contribution-heatmap";
 import { BarsSpinner } from "@/components/bars-spinner";
+import { RichButton } from "@/components/rich-button";
 import {
   Sidebar001,
   Sidebar001Content,
@@ -3976,52 +3977,58 @@ export function DashboardPage({
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             {/* Toggle back to Landing Page */}
             {onSignOut && (
-              <button
+              <RichButton
                 type="button"
+                size="sm"
+                color="zinc"
                 onClick={onSignOut}
                 title="Toggle back to Landing Page"
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-border/60 hover:border-accent-pro/50 bg-foreground/5 hover:bg-foreground/10 text-xs text-foreground/80 font-medium transition-all cursor-pointer"
+                className="text-xs"
               >
-                <Globe className="size-3.5 text-accent-pro" />
+                <Globe className="size-3.5" />
                 <span className="hidden sm:inline">Landing Page</span>
-              </button>
+              </RichButton>
             )}
 
             {/* CLI Access & Token Modal Button */}
-            <button
+            <RichButton
               type="button"
+              size="sm"
+              color="emerald"
               onClick={() => setCliModalOpen(true)}
               title="Copy CLI Login Command & Terminal Access"
               aria-label="CLI Token"
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-emerald-500/30 hover:border-emerald-500/60 bg-emerald-500/10 hover:bg-emerald-500/20 text-xs text-emerald-600 dark:text-emerald-400 font-medium transition-all cursor-pointer shadow-xs"
+              className="text-xs font-mono"
             >
               <Terminal className="size-3.5" />
-              <span className="hidden sm:inline font-mono">CLI Token</span>
-            </button>
+              <span className="hidden sm:inline">CLI Token</span>
+            </RichButton>
 
             {/* Light / Dark Mode Toggle Button */}
-            <button
+            <RichButton
               type="button"
+              size="sm"
+              color={isDark ? "amber" : "sky"}
               onClick={toggleTheme}
               title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
               aria-label="Toggle theme"
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-border/60 hover:border-border bg-foreground/5 hover:bg-foreground/10 text-xs text-foreground/80 font-medium transition-all cursor-pointer"
+              className="text-xs font-mono"
             >
               {isDark ? (
                 <>
-                  <Sun className="size-3.5 text-amber-400" />
-                  <span className="hidden sm:inline font-mono">Light</span>
+                  <Sun className="size-3.5" />
+                  <span className="hidden sm:inline">Light</span>
                 </>
               ) : (
                 <>
-                  <Moon className="size-3.5 text-sky-500" />
-                  <span className="hidden sm:inline font-mono">Dark</span>
+                  <Moon className="size-3.5" />
+                  <span className="hidden sm:inline">Dark</span>
                 </>
               )}
-            </button>
+            </RichButton>
 
             <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-md border border-border/50 bg-foreground/5 text-xs text-foreground/50 w-52">
               <Search className="size-3.5" />
