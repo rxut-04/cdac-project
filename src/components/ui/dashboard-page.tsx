@@ -7,6 +7,8 @@ import { RepoFileExplorer } from "@/components/ui/repo-file-explorer";
 import { ContributionHeatmap } from "@/components/ui/contribution-heatmap";
 import { BarsSpinner } from "@/components/bars-spinner";
 import { RichButton } from "@/components/rich-button";
+import { DashboardReviewsTab } from "@/components/ui/dashboard-reviews-tab";
+import { DashboardCommandPalette } from "@/components/ui/dashboard-command-palette";
 import {
   Sidebar001,
   Sidebar001Content,
@@ -167,6 +169,12 @@ export function DashboardPage({
   const [issues, setIssues] = useState<any[]>([]);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [tokens, setTokens] = useState<any[]>([]);
+  const [sessions, setSessions] = useState<
+    Array<{ id: number; userAgent: string; ipAddress: string; createdAt: string; lastActiveAt: string; current: boolean }>
+  >([]);
+  const [pinnedRepoNames, setPinnedRepoNames] = useState<string[]>([]);
+  const [customizePinsOpen, setCustomizePinsOpen] = useState(false);
+  const [pinDraft, setPinDraft] = useState<string[]>([]);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [sshKeys, setSshKeys] = useState<any[]>([]);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -267,11 +275,12 @@ export function DashboardPage({
     setSyncStatus("loading");
     setSyncError(null);
     try {
-      const [summary, tokenList, sshList, discList] = await Promise.all([
+      const [summary, tokenList, sshList, discList, sessionList] = await Promise.all([
         dashboardApi.getSummary(),
         dashboardApi.listTokens().catch(() => []),
         dashboardApi.listSshKeys().catch(() => []),
         dashboardApi.listDiscussions().catch(() => []),
+        dashboardApi.listSessions().catch(() => []),
       ]);
 
       if (summary && Array.isArray(summary.repos)) {
@@ -313,6 +322,9 @@ export function DashboardPage({
           lastPush: summary.lastPush ?? null,
         });
 
+        if (Array.isArray(summary.pinnedRepos)) {
+          setPinnedRepoNames(summary.pinnedRepos);
+        }
         if (Array.isArray(summary.pullRequests)) {
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           setPullRequests(summary.pullRequests.map((pr: any) => ({
@@ -410,6 +422,9 @@ export function DashboardPage({
           id: String(d.id),
           lastActivity: formatRelativeTime(d.updatedAt || d.createdAt),
         })));
+      }
+      if (Array.isArray(sessionList)) {
+        setSessions(sessionList);
       }
       setSyncStatus("ok");
     } catch (err: any) {
@@ -772,19 +787,38 @@ export function DashboardPage({
   };
 
   // -------------------------------------------------------------
-  // QUICK START STATE
+  // QUICK START STATE (auto-tracked from live state + persisted in localStorage)
   // -------------------------------------------------------------
-  const [quickStepsDone, setQuickStepsDone] = useState<Record<number, boolean>>({
-    1: true,
-    2: true,
-    3: false,
-    4: false,
-    5: false,
+  const quickStartKey = `mygit-quickstart-${username || "user"}`;
+  const [quickStepsManual, setQuickStepsManual] = useState<Record<number, boolean>>(() => {
+    if (typeof window === "undefined") return {};
+    try {
+      const saved = localStorage.getItem(`mygit-quickstart-${username || "user"}`);
+      return saved ? JSON.parse(saved) : {};
+    } catch {
+      return {};
+    }
   });
+
+  const quickStepsDone: Record<number, boolean> = {
+    1: Boolean(quickStepsManual[1] || repos.length > 0),
+    2: Boolean(quickStepsManual[2] || tokens.length > 0),
+    3: Boolean(quickStepsManual[3]),
+    4: Boolean(quickStepsManual[4]),
+    5: Boolean(quickStepsManual[5] || dashboardStats.totalCommits > 0),
+  };
   const completedStepsCount = Object.values(quickStepsDone).filter(Boolean).length;
 
   const toggleQuickStep = (index: number) => {
-    setQuickStepsDone((prev) => ({ ...prev, [index]: !prev[index] }));
+    setQuickStepsManual((prev) => {
+      const next = { ...prev, [index]: !quickStepsDone[index] };
+      try {
+        localStorage.setItem(quickStartKey, JSON.stringify(next));
+      } catch {
+        // ignore storage quota errors
+      }
+      return next;
+    });
   };
 
   const handleRepoRenamed = (oldName: string, newName: string) => {
@@ -1092,7 +1126,7 @@ export function DashboardPage({
             num: 3,
             title: "Install the terminal tool",
             desc: "Download the prebuilt native CLI binary for your OS.",
-            cmd: "curl -fsSL https://mygit.dev/install.sh | bash",
+            cmd: "curl -fsSL https://the-only-git-platform-you-need.netlify.app/install.sh | bash",
           },
           {
             num: 4,
@@ -2314,70 +2348,17 @@ export function DashboardPage({
       // 11. REVIEWS VIEW
       // ---------------------------------------------------------
       case "/reviews": {
-        const openReviewPrs = pullRequests.filter((pr) => pr.status === "Open");
-        const completedPrs = pullRequests.filter((pr) => pr.status !== "Open");
         return (
-          <div className="space-y-6 max-w-4xl">
-            <div className="border-b border-border/50 pb-5">
-              <h1 className="text-2xl font-bold text-foreground">Code Reviews</h1>
-              <p className="text-xs text-foreground/50 font-mono mt-1">
-                Open pull requests awaiting review and completed reviews across your repositories
-              </p>
-            </div>
-
-            {pullRequests.length === 0 ? (
-              <div className="p-10 rounded-xl border border-border/50 bg-foreground/5 text-center space-y-2">
-                <p className="text-sm font-medium text-foreground">No pull requests to review</p>
-                <p className="text-xs text-foreground/50 font-mono">
-                  When pull requests are opened on your repositories, they will appear here.
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {openReviewPrs.map((pr) => (
-                  <div key={pr.id} className="p-5 rounded-xl border border-accent-pro/30 bg-accent-pro/5 space-y-3">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-mono text-accent-pro font-medium">AWAITING REVIEW</span>
-                      <span className="text-xs font-mono text-foreground/40">{pr.repo}</span>
-                    </div>
-                    <h3 className="text-sm font-semibold text-foreground">
-                      #{pr.prNumber || pr.id} {pr.title}
-                    </h3>
-                    <p className="text-xs text-foreground/60">
-                      Opened by @{pr.author} · {pr.sourceBranch} → {pr.targetBranch} · {pr.time}
-                    </p>
-                    <div className="pt-1 flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const target = repos.find((r) => r.name === pr.repo);
-                          if (target) setSelectedRepoForTree(target);
-                        }}
-                        className="px-3.5 py-1.5 rounded-md bg-accent-pro text-white text-xs font-medium"
-                      >
-                        Open Repository
-                      </button>
-                    </div>
-                  </div>
-                ))}
-
-                {completedPrs.map((pr) => (
-                  <div key={pr.id} className="p-5 rounded-xl border border-border/50 bg-foreground/5 space-y-2 opacity-85">
-                    <div className="flex items-center justify-between text-xs font-mono text-emerald-400">
-                      <span>{pr.status.toUpperCase()}</span>
-                      <span className="text-foreground/40">{pr.repo}</span>
-                    </div>
-                    <h3 className="text-sm font-semibold text-foreground">
-                      #{pr.prNumber || pr.id} {pr.title}
-                    </h3>
-                    <p className="text-xs text-foreground/50">
-                      By @{pr.author} · {pr.time}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+          <DashboardReviewsTab
+            pullRequests={pullRequests}
+            ownerUsername={username}
+            onOpenRepo={(repoName) => {
+              const target = repos.find((r) => r.name === repoName);
+              if (target) setSelectedRepoForTree(target);
+            }}
+            onRefresh={refreshDashboard}
+            onToast={showToast}
+          />
         );
       }
 
@@ -2638,14 +2619,93 @@ export function DashboardPage({
 
             {/* Pinned Repositories */}
             <div className="space-y-4">
-              <h3 className="text-base font-bold text-foreground">Repositories</h3>
+              <div className="flex items-center justify-between">
+                <h3 className="text-base font-bold text-foreground">
+                  {pinnedRepoNames.length > 0 ? "Pinned Repositories" : "Repositories"}
+                </h3>
+                {repos.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPinDraft(pinnedRepoNames);
+                      setCustomizePinsOpen((v) => !v);
+                    }}
+                    className="text-xs font-mono px-2.5 py-1 rounded-md border border-border/50 bg-foreground/5 hover:bg-foreground/10 text-foreground/75"
+                  >
+                    {customizePinsOpen ? "Close" : "Customize pins"}
+                  </button>
+                )}
+              </div>
+
+              {customizePinsOpen && (
+                <div className="p-4 rounded-xl border border-border/50 bg-foreground/5 space-y-3">
+                  <div className="flex items-center justify-between text-xs font-mono text-foreground/60">
+                    <span>Select up to 6 repositories to pin</span>
+                    <span>{pinDraft.length}/6 selected</span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-48 overflow-y-auto">
+                    {repos.map((r) => {
+                      const checked = pinDraft.includes(r.name);
+                      return (
+                        <label
+                          key={r.id}
+                          className="flex items-center gap-2 p-2 rounded-md border border-border/40 bg-background/50 text-xs font-mono cursor-pointer hover:bg-foreground/5"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            disabled={!checked && pinDraft.length >= 6}
+                            onChange={(e) => {
+                              if (e.target.checked) {
+                                setPinDraft((prev) => (prev.length < 6 ? [...prev, r.name] : prev));
+                              } else {
+                                setPinDraft((prev) => prev.filter((n) => n !== r.name));
+                              }
+                            }}
+                          />
+                          <span className="truncate text-foreground">{r.name}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                  <div className="flex justify-end gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setCustomizePinsOpen(false)}
+                      className="px-3 py-1.5 rounded-md border border-border/50 text-xs text-foreground/60"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        try {
+                          const res = await dashboardApi.updatePinnedRepos(pinDraft);
+                          setPinnedRepoNames(res.pinnedRepos || pinDraft);
+                          setCustomizePinsOpen(false);
+                          showToast("Pinned repositories updated.");
+                        } catch {
+                          showToast("Failed to save pinned repositories.");
+                        }
+                      }}
+                      className="px-3 py-1.5 rounded-md bg-accent-pro text-white text-xs font-medium"
+                    >
+                      Save pins
+                    </button>
+                  </div>
+                </div>
+              )}
+
               {repos.length === 0 ? (
                 <div className="p-6 rounded-xl border border-border/50 bg-foreground/5 text-xs text-foreground/50 font-mono">
                   No repositories created yet.
                 </div>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {repos.slice(0, 4).map((repo) => (
+                  {(pinnedRepoNames.length > 0
+                    ? repos.filter((r) => pinnedRepoNames.includes(r.name))
+                    : repos.slice(0, 4)
+                  ).map((repo) => (
                     <div
                       key={repo.id}
                       onClick={() => setSelectedRepoForTree(repo)}
@@ -3195,15 +3255,49 @@ export function DashboardPage({
             <div className="p-6 rounded-xl border border-border/50 bg-foreground/5 space-y-3">
               <h3 className="text-sm font-semibold text-foreground">Active Sessions</h3>
               <div className="space-y-2 text-xs font-mono text-foreground/60">
-                <div className="flex items-center justify-between p-2.5 rounded border border-border/30 bg-background/50">
-                  <div>
-                    <p className="text-foreground font-medium">
-                      {typeof navigator !== "undefined" ? navigator.userAgent.split(") ")[0] + ")" : "Current Browser"}
-                    </p>
-                    <p className="text-[11px] text-foreground/40">Authenticated as @{username} · Active now</p>
+                {sessions.length === 0 ? (
+                  <div className="flex items-center justify-between p-2.5 rounded border border-border/30 bg-background/50">
+                    <div>
+                      <p className="text-foreground font-medium">
+                        {typeof navigator !== "undefined" ? navigator.userAgent.split(") ")[0] + ")" : "Current Browser"}
+                      </p>
+                      <p className="text-[11px] text-foreground/40">Authenticated as @{username} · Active now</p>
+                    </div>
+                    <span className="text-[10px] text-emerald-400">Current session</span>
                   </div>
-                  <span className="text-[10px] text-emerald-400">Current session</span>
-                </div>
+                ) : (
+                  sessions.map((s) => (
+                    <div key={s.id} className="flex items-center justify-between gap-3 p-2.5 rounded border border-border/30 bg-background/50">
+                      <div className="min-w-0">
+                        <p className="text-foreground font-medium truncate">{s.userAgent || "Browser / CLI Session"}</p>
+                        <p className="text-[11px] text-foreground/40">
+                          IP {s.ipAddress || "unknown"} · Last active {formatRelativeTime(s.lastActiveAt || s.createdAt)}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        {s.current ? (
+                          <span className="text-[10px] text-emerald-400">Current session</span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              try {
+                                await dashboardApi.revokeSession(s.id);
+                                setSessions((prev) => prev.filter((item) => item.id !== s.id));
+                                showToast("Session revoked.");
+                              } catch {
+                                showToast("Failed to revoke session.");
+                              }
+                            }}
+                            className="px-2.5 py-1 rounded border border-red-500/40 bg-red-500/10 text-red-400 hover:bg-red-500/20 text-[11px]"
+                          >
+                            Revoke
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ))
+                )}
               </div>
             </div>
 
@@ -3677,6 +3771,18 @@ export function DashboardPage({
           onClick={() => setMobileMenuOpen(false)}
         />
       )}
+
+      {/* Global Search / Command Palette (Cmd+K) */}
+      <DashboardCommandPalette
+        repos={repos}
+        pullRequests={pullRequests}
+        issues={issues}
+        onSelectRepo={(repo) => setSelectedRepoForTree(repo)}
+        onNavigateTab={(tab) => {
+          setSelectedRepoForTree(null);
+          setActive(tab);
+        }}
+      />
 
       {/* Sidebar Shell */}
       <div

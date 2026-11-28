@@ -210,6 +210,21 @@ export const repoApi = {
     const res = await api.get(`/deployments/${id}/logs`);
     return res.data;
   },
+
+  getPullRequest: async (owner: string, name: string, number: number | string): Promise<any> => {
+    const res = await api.get(`/repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}/pulls/${number}`);
+    return res.data;
+  },
+
+  mergePullRequest: async (owner: string, name: string, number: number | string): Promise<any> => {
+    const res = await api.post(`/repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}/pulls/${number}/merge`);
+    return res.data;
+  },
+
+  commentPullRequest: async (owner: string, name: string, number: number | string, commentText: string): Promise<any> => {
+    const res = await api.post(`/repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}/pulls/${number}/comments`, { commentText });
+    return res.data;
+  },
 };
 
 export const dashboardApi = {
@@ -304,6 +319,29 @@ export const dashboardApi = {
   importRepo: async (data: { url: string; name?: string; isPrivate?: boolean }): Promise<any> => {
     const res = await api.post("/repos/import", data);
     return res.data;
+  },
+
+  updatePinnedRepos: async (repoNames: string[]): Promise<{ pinnedRepos: string[] }> => {
+    const res = await api.put("/user/pinned-repos", { repoNames });
+    return res.data;
+  },
+
+  listSessions: async (): Promise<
+    Array<{
+      id: number;
+      userAgent: string;
+      ipAddress: string;
+      createdAt: string;
+      lastActiveAt: string;
+      current: boolean;
+    }>
+  > => {
+    const res = await api.get("/user/sessions");
+    return res.data;
+  },
+
+  revokeSession: async (id: number | string): Promise<void> => {
+    await api.delete(`/user/sessions/${id}`);
   },
 
   createIssue: async (
