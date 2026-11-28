@@ -64,6 +64,7 @@ export interface RepoFileExplorerProps {
   description?: string;
   forkedFrom?: string;
   currentUsername?: string;
+  readOnlyShare?: boolean;
   onBack: () => void;
   onRepoRenamed?: (oldName: string, newName: string) => void;
   onRepoDeleted?: (name: string) => void;
@@ -391,6 +392,7 @@ export function RepoFileExplorer({
   description: initialDescription,
   forkedFrom: initialForkedFrom,
   currentUsername,
+  readOnlyShare = false,
   onBack,
   onRepoRenamed,
   onRepoDeleted,
@@ -400,12 +402,14 @@ export function RepoFileExplorer({
   const [currentIsPrivate, setCurrentIsPrivate] = useState(initialIsPrivate);
   const [forkedFrom, setForkedFrom] = useState(initialForkedFrom);
   const isOwner = Boolean(
-    currentUsername && ownerUsername && currentUsername.toLowerCase() === ownerUsername.toLowerCase()
+    !readOnlyShare && currentUsername && ownerUsername && currentUsername.toLowerCase() === ownerUsername.toLowerCase()
   );
   const [shareCopied, setShareCopied] = useState(false);
   const [liveUrlCopied, setLiveUrlCopied] = useState(false);
   const [accessRequested, setAccessRequested] = useState(false);
   const [requestingAccess, setRequestingAccess] = useState(false);
+  const [requestModalOpen, setRequestModalOpen] = useState(false);
+  const [requestMessage, setRequestMessage] = useState("");
   const backendOrigin = (api.defaults.baseURL || "https://mygit-backend-y27o.onrender.com/api").replace(/\/api\/?$/, "");
 
   const handleRequestAccess = async () => {
@@ -414,11 +418,12 @@ export function RepoFileExplorer({
     try {
       await api.post(
         `/repos/${encodeURIComponent(ownerUsername)}/${encodeURIComponent(currentRepoName)}/request-access`,
-        { message: `Requesting access to @${ownerUsername}/${currentRepoName}` }
+        { message: requestMessage.trim() || `Requesting access to @${ownerUsername}/${currentRepoName}` }
       );
       setAccessRequested(true);
+      setRequestModalOpen(false);
     } catch (err: any) {
-      alert(err?.response?.data?.error || "Sign in to request repository access");
+      alert(err?.response?.data?.error || "Sign in to send an access request to the owner");
     } finally {
       setRequestingAccess(false);
     }
@@ -1414,26 +1419,67 @@ export function RepoFileExplorer({
               );
             })()}
             {!isOwner && (
-              <button
-                type="button"
-                onClick={handleRequestAccess}
-                disabled={requestingAccess || accessRequested}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-mono font-medium transition-all shadow-xs ${
-                  accessRequested
-                    ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-400"
-                    : "border-accent-pro/50 bg-accent-pro/10 hover:bg-accent-pro/20 text-accent-pro"
-                }`}
-                title="Send an access request notification to the repository owner"
-              >
-                {requestingAccess ? (
-                  <BarsSpinner size={12} />
-                ) : accessRequested ? (
-                  <Check className="size-3.5" />
-                ) : (
-                  <Lock className="size-3.5" />
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (accessRequested) return;
+                    setRequestModalOpen((v) => !v);
+                  }}
+                  disabled={requestingAccess || accessRequested}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-mono font-medium transition-all shadow-xs ${
+                    accessRequested
+                      ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-400"
+                      : "border-accent-pro/50 bg-accent-pro/10 hover:bg-accent-pro/20 text-accent-pro"
+                  }`}
+                  title="Send a request message to the repository owner for access"
+                >
+                  {requestingAccess ? (
+                    <BarsSpinner size={12} />
+                  ) : accessRequested ? (
+                    <Check className="size-3.5" />
+                  ) : (
+                    <Send className="size-3.5" />
+                  )}
+                  <span>{accessRequested ? "Request Sent" : "Send Request"}</span>
+                </button>
+
+                {requestModalOpen && !accessRequested && (
+                  <>
+                    <div className="fixed inset-0 z-40" onClick={() => setRequestModalOpen(false)} />
+                    <div className="absolute right-0 mt-2 w-72 rounded-xl border border-border/80 bg-white dark:bg-[#0e141d] text-foreground shadow-2xl p-3.5 z-50 space-y-2.5">
+                      <p className="text-xs font-semibold text-foreground">
+                        Send access request to @{ownerUsername}
+                      </p>
+                      <textarea
+                        rows={2}
+                        value={requestMessage}
+                        onChange={(e) => setRequestMessage(e.target.value)}
+                        placeholder="Why do you need access to this repository?"
+                        className="w-full px-2.5 py-1.5 rounded-lg border border-border/60 bg-background text-xs outline-none focus:border-accent-pro resize-none"
+                      />
+                      <div className="flex justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setRequestModalOpen(false)}
+                          className="px-2.5 py-1 rounded text-xs font-mono text-foreground/60 hover:text-foreground"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleRequestAccess}
+                          disabled={requestingAccess}
+                          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-accent-pro text-white text-xs font-medium hover:opacity-90 disabled:opacity-50"
+                        >
+                          {requestingAccess ? <BarsSpinner size={11} /> : <Send className="size-3" />}
+                          <span>Send Request</span>
+                        </button>
+                      </div>
+                    </div>
+                  </>
                 )}
-                <span>{accessRequested ? "Access requested" : "Request Access"}</span>
-              </button>
+              </div>
             )}
             {/* Share Read-Only Link Button */}
             <button

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useState, useMemo, useEffect, useCallback } from "react";
-import { repoApi, authApi, dashboardApi } from "@/lib/api";
+import { api, repoApi, authApi, dashboardApi } from "@/lib/api";
 import { RepoFileExplorer } from "@/components/ui/repo-file-explorer";
 import { ContributionHeatmap } from "@/components/ui/contribution-heatmap";
 import { BarsSpinner } from "@/components/bars-spinner";
@@ -989,12 +989,54 @@ export function DashboardPage({
                       )}
                     </div>
 
-                    <div className="space-y-1 flex-1">
+                    <div className="space-y-1.5 flex-1">
                       <div className="flex items-center gap-2">
                         <span className="text-xs font-semibold text-foreground">{item.repo}</span>
                         <span className="text-[11px] text-foreground/40 font-mono">· {item.time}</span>
                       </div>
                       <p className="text-xs text-foreground/80 leading-relaxed">{item.message}</p>
+                      {(item as any).type === "access_request" && (item as any).status === "PENDING" && (
+                        <div className="flex items-center gap-2 pt-1">
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              try {
+                                await api.post(`/access-requests/${(item as any).requestId}/respond`, { status: "APPROVED" });
+                                setNotifications((prev) =>
+                                  prev.map((n) =>
+                                    n.id === item.id ? { ...n, status: "APPROVED", unread: false, message: n.message.replace("(PENDING)", "(APPROVED)") } : n
+                                  )
+                                );
+                                showToast("Permission granted!");
+                              } catch {
+                                showToast("Failed to grant permission.");
+                              }
+                            }}
+                            className="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-medium"
+                          >
+                            Grant Permission
+                          </button>
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              try {
+                                await api.post(`/access-requests/${(item as any).requestId}/respond`, { status: "DENIED" });
+                                setNotifications((prev) =>
+                                  prev.map((n) =>
+                                    n.id === item.id ? { ...n, status: "DENIED", unread: false, message: n.message.replace("(PENDING)", "(DENIED)") } : n
+                                  )
+                                );
+                                showToast("Request denied.");
+                              } catch {
+                                showToast("Failed to deny request.");
+                              }
+                            }}
+                            className="px-2.5 py-1 rounded border border-red-500/40 text-red-400 hover:bg-red-500/10 text-[11px] font-medium"
+                          >
+                            Deny
+                          </button>
+                        </div>
+                      )}
                     </div>
 
                     <div className="flex items-center gap-1.5 shrink-0">
