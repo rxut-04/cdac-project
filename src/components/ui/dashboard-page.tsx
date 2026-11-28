@@ -452,7 +452,11 @@ export function DashboardPage({
     refreshDashboard();
     const onFocus = () => refreshDashboard();
     window.addEventListener("focus", onFocus);
-    return () => window.removeEventListener("focus", onFocus);
+    window.addEventListener("mygit:auth-synced", onFocus);
+    return () => {
+      window.removeEventListener("focus", onFocus);
+      window.removeEventListener("mygit:auth-synced", onFocus);
+    };
   }, [refreshDashboard]);
 
   // Contribution heatmap (52 weeks x 7 days)

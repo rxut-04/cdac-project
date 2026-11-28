@@ -27,7 +27,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowLeft, ArrowRight, Eye, EyeOff, LoaderCircle, Moon, Sun, AlertCircle } from "lucide-react";
 import { useClerk, useSignIn, useSignUp } from "@clerk/react";
 import { cn } from "@/lib/utils";
-import { authApi } from "@/lib/api";
+import { api, authApi } from "@/lib/api";
 
 export type SmokeLoginProvider = "apple" | "google";
 type Theme = "light" | "dark";
@@ -249,6 +249,27 @@ export function SmokeLogin({
         setErrorMsg("Authentication service is loading. Please try again in a few seconds.");
         setBusy(null);
         return;
+      }
+
+      // If a Clerk session already exists, exchange it for a mygit backend JWT and enter dashboard directly
+      if (clerk.session && clerk.user) {
+        const clerkToken = await clerk.session.getToken();
+        const email = clerk.user.primaryEmailAddress?.emailAddress;
+        if (clerkToken && email) {
+          const { data } = await api.post("/auth/clerk-exchange", {
+            clerkToken,
+            email,
+            username: clerk.user.username || clerk.user.firstName || email.split("@")[0],
+          });
+          if (data?.token) {
+            localStorage.setItem("token", data.token);
+            localStorage.setItem("user", JSON.stringify({ id: data.id, username: data.username, email: data.email }));
+            window.dispatchEvent(new Event("mygit:auth-synced"));
+            setBusy(null);
+            onSuccess?.();
+            return;
+          }
+        }
       }
 
       if (isSignUp) {

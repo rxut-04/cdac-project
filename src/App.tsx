@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { AuthenticateWithRedirectCallback, useUser, useClerk } from "@clerk/react";
+import { AuthenticateWithRedirectCallback, useUser, useClerk, useSession } from "@clerk/react";
 import DemoOne from "@/components/ui/demo";
 import { SmokeLogin } from "@/components/ui/smoke-login";
 import { DashboardPage } from "@/components/ui/dashboard-page";
@@ -7,7 +7,7 @@ import { PublicRepoView } from "@/components/ui/public-repo-view";
 import { CommandPalette } from "@/components/ui/command-palette";
 import { VoiceAgentProvider } from "@/context/VoiceAgentContext";
 import { BarsSpinner } from "@/components/bars-spinner";
-import { authApi } from "@/lib/api";
+import { api, authApi } from "@/lib/api";
 
 type Page = "home" | "login" | "signup" | "dashboard" | "repo";
 
@@ -32,6 +32,7 @@ function parseRepoRoute(): { owner: string; repoName: string } | null {
 
 function AppContent() {
   const { isSignedIn, user, isLoaded } = useUser();
+  const { session } = useSession();
   const { signOut } = useClerk();
   const [userEmail, setUserEmail] = useState(() => {
     const stored = authApi.getStoredUser();
@@ -89,15 +90,43 @@ function AppContent() {
     fetch("https://mygit-backend-y27o.onrender.com/api/health").catch(() => {});
   }, []);
 
-  // Sync user email when Clerk signs in
+  // Sync user email and exchange Clerk Google/OAuth session for a mygit backend JWT
   useEffect(() => {
-    if (isLoaded && isSignedIn && user) {
-      const primaryEmail = user.primaryEmailAddress?.emailAddress;
-      if (primaryEmail) {
-        setUserEmail(primaryEmail);
-      }
+    if (!isLoaded || !isSignedIn || !user) return;
+    const primaryEmail = user.primaryEmailAddress?.emailAddress;
+    if (primaryEmail) {
+      setUserEmail(primaryEmail);
     }
-  }, [isLoaded, isSignedIn, user]);
+
+    const existingToken = typeof window !== "undefined" ? localStorage.getItem("token") : null;
+    if (!existingToken && primaryEmail && session) {
+      let cancelled = false;
+      (async () => {
+        try {
+          const clerkToken = await session.getToken();
+          if (!clerkToken || cancelled) return;
+          const { data } = await api.post("/auth/clerk-exchange", {
+            clerkToken,
+            email: primaryEmail,
+            username: user.username || user.firstName || primaryEmail.split("@")[0],
+          });
+          if (!cancelled && data?.token) {
+            localStorage.setItem("token", data.token);
+            localStorage.setItem(
+              "user",
+              JSON.stringify({ id: data.id, username: data.username, email: data.email })
+            );
+            window.dispatchEvent(new Event("mygit:auth-synced"));
+          }
+        } catch (err) {
+          console.debug("Clerk backend token exchange pending:", err);
+        }
+      })();
+      return () => {
+        cancelled = true;
+      };
+    }
+  }, [isLoaded, isSignedIn, user, session]);
 
   const navigate = (nextPage: Page) => {
     setPage(nextPage);
