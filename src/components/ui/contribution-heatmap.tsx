@@ -145,7 +145,7 @@ export const ContributionHeatmap: React.FC<ContributionHeatmapProps> = ({
             <Sparkles className="size-4 text-emerald-400" />
             <span>Continuous Contribution Ledger</span>
           </h2>
-          <p className="text-xs text-foreground/50 mt-0.5 font-mono flex items-center gap-2">
+          <div className="text-xs text-foreground/50 mt-0.5 font-mono flex items-center gap-2">
             {loading ? (
               <>
                 <BarsSpinner size={13} />
@@ -154,7 +154,7 @@ export const ContributionHeatmap: React.FC<ContributionHeatmapProps> = ({
             ) : (
               `${total} verified byte-compatible commit${total === 1 ? "" : "s"} in the last year`
             )}
-          </p>
+          </div>
         </div>
 
         <div className="flex items-center gap-2.5 text-xs font-mono self-start sm:self-auto flex-wrap">

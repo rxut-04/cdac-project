@@ -27,7 +27,7 @@ export const BarsSpinner = React.forwardRef<HTMLDivElement, BarsSpinnerProps>(
             <div className="bar" key={`spinner-bar-${i}`} />
           ))}
         </div>
-        <style jsx>{`
+        <style>{`
           .wrapper {
             height: var(--spinner-size, 20px);
             width: var(--spinner-size, 20px);

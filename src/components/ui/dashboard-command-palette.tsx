@@ -130,6 +130,10 @@ export function DashboardCommandPalette({
             <LayoutDashboard className="mr-2 size-4" />
             <span>Dashboard Overview</span>
           </CommandItem>
+          <CommandItem onSelect={() => goTab("/timeline")}>
+            <FolderGit2 className="mr-2 size-4 text-accent-pro" />
+            <span>3D Commit Timeline</span>
+          </CommandItem>
           <CommandItem onSelect={() => goTab("/explore")}>
             <Compass className="mr-2 size-4" />
             <span>Explore Public Repositories</span>

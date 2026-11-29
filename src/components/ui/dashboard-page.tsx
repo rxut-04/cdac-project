@@ -9,6 +9,7 @@ import { BarsSpinner } from "@/components/bars-spinner";
 import { RichButton } from "@/components/rich-button";
 import { DashboardReviewsTab } from "@/components/ui/dashboard-reviews-tab";
 import { DashboardCommandPalette } from "@/components/ui/dashboard-command-palette";
+import { Commit3DTimelineTab } from "@/components/ui/commit-3d-timeline-tab";
 import {
   Sidebar001,
   Sidebar001Content,
@@ -2362,6 +2363,15 @@ export function DashboardPage({
         );
       }
 
+      case "/timeline": {
+        return (
+          <Commit3DTimelineTab
+            repos={repos}
+            onOpenRepo={(repo) => setSelectedRepoForTree(repo)}
+          />
+        );
+      }
+
       // ---------------------------------------------------------
       // 12. DISCUSSIONS VIEW
       // ---------------------------------------------------------
@@ -3835,6 +3845,17 @@ export function DashboardPage({
                 onClick={(e) => {
                   e.preventDefault();
                   setActive("/activity");
+                  setMobileMenuOpen(false);
+                }}
+              />
+              <Sidebar001Item
+                href="/timeline"
+                label="3D Timeline"
+                isActive={active === "/timeline"}
+                isNew={true}
+                onClick={(e) => {
+                  e.preventDefault();
+                  setActive("/timeline");
                   setMobileMenuOpen(false);
                 }}
               />
