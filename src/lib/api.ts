@@ -344,6 +344,24 @@ export const dashboardApi = {
     await api.delete(`/user/sessions/${id}`);
   },
 
+  getLeaderboard: async (): Promise<
+    Array<{
+      rank: number;
+      username: string;
+      fullName: string;
+      reposCount: number;
+      publicReposCount: number;
+      commitsCount: number;
+      starsCount: number;
+      score: number;
+      trend: number;
+      points: number[];
+    }>
+  > => {
+    const res = await api.get("/leaderboard");
+    return res.data;
+  },
+
   createIssue: async (
     repoName: string,
     data: { title: string; description?: string; labels?: string }

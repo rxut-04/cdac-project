@@ -10,6 +10,7 @@ import { RichButton } from "@/components/rich-button";
 import { DashboardReviewsTab } from "@/components/ui/dashboard-reviews-tab";
 import { DashboardCommandPalette } from "@/components/ui/dashboard-command-palette";
 import { Commit3DTimelineTab } from "@/components/ui/commit-3d-timeline-tab";
+import { LeaderboardTab } from "@/components/ui/leaderboard-tab";
 import {
   Sidebar001,
   Sidebar001Content,
@@ -2372,6 +2373,10 @@ export function DashboardPage({
         );
       }
 
+      case "/leaderboard": {
+        return <LeaderboardTab currentUsername={username} />;
+      }
+
       // ---------------------------------------------------------
       // 12. DISCUSSIONS VIEW
       // ---------------------------------------------------------
@@ -3856,6 +3861,17 @@ export function DashboardPage({
                 onClick={(e) => {
                   e.preventDefault();
                   setActive("/timeline");
+                  setMobileMenuOpen(false);
+                }}
+              />
+              <Sidebar001Item
+                href="/leaderboard"
+                label="Leaderboard"
+                isActive={active === "/leaderboard"}
+                isNew={true}
+                onClick={(e) => {
+                  e.preventDefault();
+                  setActive("/leaderboard");
                   setMobileMenuOpen(false);
                 }}
               />
