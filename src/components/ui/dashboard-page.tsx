@@ -483,7 +483,7 @@ export function DashboardPage({
       } catch (fallbackErr: any) {
         const fallbackStatus = fallbackErr?.response?.status;
         if (fallbackStatus !== 401 && fallbackStatus !== 403) {
-          // Auto-retry once in 4s (handles Render cold start)
+          // Auto-retry once in 4s (handles transient AWS Cloud network hiccup)
           setTimeout(() => {
             refreshDashboard();
           }, 4000);
@@ -3410,7 +3410,7 @@ export function DashboardPage({
               {syncStatus === "loading" && (
                 <div className="p-3 rounded-lg border border-border/50 bg-foreground/5 text-xs font-mono text-foreground/60 flex items-center gap-3">
                   <BarsSpinner size={16} />
-                  <span>Syncing live workspace data from Neon PostgreSQL (Render backend may take ~30s on cold start)...</span>
+                  <span>Syncing live workspace data from AWS Cloud &amp; Neon PostgreSQL...</span>
                 </div>
               )}
 

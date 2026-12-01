@@ -90,7 +90,7 @@ function AppContent() {
     };
   }, []);
 
-  // Pre-warm Render backend on app load so login/signup is instant instead of hitting cold-start delay
+  // Pre-warm AWS Cloud backend connection on app load so login/signup is instant
   useEffect(() => {
     fetch("https://32-237-77-19.sslip.io/api/health").catch(() => {});
   }, []);
