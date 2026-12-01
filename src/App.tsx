@@ -4,12 +4,13 @@ import DemoOne from "@/components/ui/demo";
 import { SmokeLogin } from "@/components/ui/smoke-login";
 import { DashboardPage } from "@/components/ui/dashboard-page";
 import { PublicRepoView } from "@/components/ui/public-repo-view";
+import { DocumentationPage } from "@/components/ui/documentation-page";
 import { CommandPalette } from "@/components/ui/command-palette";
 import { VoiceAgentProvider } from "@/context/VoiceAgentContext";
 import { BarsSpinner } from "@/components/bars-spinner";
 import { api, authApi } from "@/lib/api";
 
-type Page = "home" | "login" | "signup" | "dashboard" | "repo";
+type Page = "home" | "login" | "signup" | "dashboard" | "repo" | "docs";
 
 function parseRepoRoute(): { owner: string; repoName: string } | null {
   if (typeof window === "undefined") return null;
@@ -38,6 +39,8 @@ function AppContent() {
     const stored = authApi.getStoredUser();
     return stored?.email || "alex.chen@mygit.dev";
   });
+  const [authRetryNonce, setAuthRetryNonce] = useState(0);
+  const [isSyncingAuth, setIsSyncingAuth] = useState(false);
 
   const [repoTarget, setRepoTarget] = useState<{ owner: string; repoName: string } | null>(() =>
     parseRepoRoute()
@@ -50,6 +53,7 @@ function AppContent() {
       if (hash === "login") return "login";
       if (hash === "signup" || hash === "sign-up") return "signup";
       if (hash === "dashboard") return "dashboard";
+      if (hash === "docs") return "docs";
     }
     return "home";
   });
@@ -74,6 +78,7 @@ function AppContent() {
       if (hash === "login") setPage("login");
       else if (hash === "signup" || hash === "sign-up") setPage("signup");
       else if (hash === "dashboard") setPage("dashboard");
+      else if (hash === "docs") setPage("docs");
       else setPage("home");
     };
 
@@ -90,6 +95,22 @@ function AppContent() {
     fetch("https://mygit-backend-y27o.onrender.com/api/health").catch(() => {});
   }, []);
 
+  // Handle invalid/expired backend JWT events from api interceptor
+  useEffect(() => {
+    const handleAuthInvalid = () => {
+      if (isLoaded && !isSignedIn) {
+        if (page === "dashboard") {
+          setPage("login");
+          window.location.hash = "login";
+        }
+      } else {
+        setAuthRetryNonce((n) => n + 1);
+      }
+    };
+    window.addEventListener("mygit:auth-invalid", handleAuthInvalid);
+    return () => window.removeEventListener("mygit:auth-invalid", handleAuthInvalid);
+  }, [isLoaded, isSignedIn, page]);
+
   // Sync user email and exchange Clerk Google/OAuth session for a mygit backend JWT
   useEffect(() => {
     if (!isLoaded || !isSignedIn || !user) return;
@@ -101,6 +122,7 @@ function AppContent() {
     const existingToken = typeof window !== "undefined" ? localStorage.getItem("token") : null;
     if (!existingToken && primaryEmail && session) {
       let cancelled = false;
+      setIsSyncingAuth(true);
       (async () => {
         try {
           const clerkToken = await session.getToken();
@@ -111,22 +133,23 @@ function AppContent() {
             username: user.username || user.firstName || primaryEmail.split("@")[0],
           });
           if (!cancelled && data?.token) {
+            const syncedUser = { id: data.id, username: data.username, email: data.email };
             localStorage.setItem("token", data.token);
-            localStorage.setItem(
-              "user",
-              JSON.stringify({ id: data.id, username: data.username, email: data.email })
-            );
+            localStorage.setItem("mygit_user", JSON.stringify(syncedUser));
+            localStorage.setItem("user", JSON.stringify(syncedUser));
             window.dispatchEvent(new Event("mygit:auth-synced"));
           }
         } catch (err) {
           console.debug("Clerk backend token exchange pending:", err);
+        } finally {
+          if (!cancelled) setIsSyncingAuth(false);
         }
       })();
       return () => {
         cancelled = true;
       };
     }
-  }, [isLoaded, isSignedIn, user, session]);
+  }, [isLoaded, isSignedIn, user, session, authRetryNonce]);
 
   const navigate = (nextPage: Page) => {
     setPage(nextPage);
@@ -157,6 +180,15 @@ function AppContent() {
     );
   }
 
+  if (page === "docs") {
+    return (
+      <DocumentationPage
+        onBackHome={() => navigate("home")}
+        onDashboard={() => navigate("dashboard")}
+      />
+    );
+  }
+
   if (page === "repo" && repoTarget) {
     return (
       <PublicRepoView
@@ -169,6 +201,19 @@ function AppContent() {
   }
 
   if (page === "dashboard") {
+    const hasBackendToken = typeof window !== "undefined" && Boolean(localStorage.getItem("token"));
+    if (isLoaded && isSignedIn && !hasBackendToken && isSyncingAuth) {
+      return (
+        <div className="min-h-screen w-full flex items-center justify-center bg-[#0c0d0c] text-white">
+          <div className="flex flex-col items-center gap-4 text-center p-6">
+            <BarsSpinner size={28} color="#9dff3a" />
+            <p className="text-sm font-medium tracking-wide text-neutral-400">
+              Syncing your mygit session...
+            </p>
+          </div>
+        </div>
+      );
+    }
     const currentEmail = (isSignedIn && user?.primaryEmailAddress?.emailAddress) || userEmail;
     return (
       <DashboardPage

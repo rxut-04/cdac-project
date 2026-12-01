@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { Chart } from "@/components/chart";
+import { Heatmap } from "@/components/dithercn/heatmap";
 import CellColumnTrend, { type TrendMetric } from "@/components/ui/cell-column-trend";
 import ContributionSkyline from "@/components/ui/contribution-skyline";
 import { BarsSpinner } from "@/components/bars-spinner";
@@ -160,6 +160,33 @@ export const RepoAnalyticsTab: React.FC<RepoAnalyticsTabProps> = ({
     return m;
   }, [data]);
 
+  const deployHeatmapData = useMemo(() => {
+    const days = 26 * 7;
+    const now = new Date();
+    const endUtc = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+    const total = data?.deployments?.total ?? 0;
+    const historyCount = data?.deployments?.history?.length ?? 0;
+
+    return Array.from({ length: days }, (_, idx) => {
+      const time = endUtc - (days - 1 - idx) * 86_400_000;
+      const date = new Date(time).toISOString().slice(0, 10);
+      // Place recorded deployments on the most recent days when no per-day timestamp is present
+      const reverseIdx = days - 1 - idx;
+      let value = 0;
+      if (total > 0) {
+        if (historyCount > 0 && reverseIdx < historyCount) {
+          value = 1;
+        } else if (reverseIdx === 0 && total > historyCount) {
+          value = total - historyCount;
+        }
+      }
+      return { date, value };
+    });
+  }, [data]);
+
+  const deployTotal = data?.deployments?.total ?? 0;
+  const deployAvg = (deployTotal / (26 * 7)).toFixed(1);
+
   if (loading && !data) {
     return (
       <div className="rounded-xl border border-border/50 bg-foreground/5 p-12 flex items-center justify-center gap-3 text-xs font-mono text-foreground/60">
@@ -180,13 +207,6 @@ export const RepoAnalyticsTab: React.FC<RepoAnalyticsTabProps> = ({
   const activeSeries = data.commitActivity[granularity];
   const chartData = activeSeries.values.length > 1 ? activeSeries.values : [0, ...(activeSeries.values || [0])];
   const chartLabels = activeSeries.labels.length > 1 ? activeSeries.labels : ["", ...(activeSeries.labels || [""])];
-
-  const depDurations = data.deployments.durations.length > 1
-    ? data.deployments.durations
-    : [0, ...(data.deployments.durations || [0])];
-  const depLabels = data.deployments.labels.length > 1
-    ? data.deployments.labels
-    : ["Init", ...(data.deployments.labels || ["#1"])];
 
   return (
     <div className="space-y-6 animate-in fade-in duration-150">
@@ -490,28 +510,41 @@ export const RepoAnalyticsTab: React.FC<RepoAnalyticsTabProps> = ({
           </div>
         </div>
 
-        {/* Deployments & Duration Trend */}
-        <div className="rounded-xl border border-border/50 bg-foreground/5 p-5 space-y-4">
-          <div className="flex items-center justify-between gap-2">
-            <h4 className="text-sm font-semibold flex items-center gap-2">
-              <Rocket className="size-4 text-emerald-400" />
-              <span>Deployment Duration Trend</span>
-            </h4>
-            <div className="flex items-center gap-2 text-[11px] font-mono">
-              <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400">
-                {data.deployments.live} Live
+        {/* Deployments Heatmap (Last 26 Weeks) */}
+        <div className="rounded-xl border border-border/50 bg-foreground/5 p-5 space-y-4 [--dither-paper:var(--background)]">
+          <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+            <div className="flex flex-col gap-1">
+              <span className="text-foreground/55 font-mono text-[11px] tracking-[0.08em] uppercase flex items-center gap-1.5">
+                <Rocket className="size-3.5 text-emerald-400" />
+                <span>Deploys, last 26 weeks</span>
               </span>
-              <span className="px-2 py-0.5 rounded bg-red-500/15 text-red-400">
-                {data.deployments.failed} Failed
+              <span className="text-3xl font-semibold tracking-tight tabular-nums">
+                {deployTotal.toLocaleString("en")}
+              </span>
+            </div>
+            <div className="flex flex-col items-end gap-1.5">
+              <div className="flex items-center gap-2 text-[11px] font-mono">
+                <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400">
+                  {data.deployments.live} Live
+                </span>
+                <span className="px-2 py-0.5 rounded bg-red-500/15 text-red-400">
+                  {data.deployments.failed} Failed
+                </span>
+              </div>
+              <span className="text-foreground/60 text-xs">
+                <span className="text-foreground font-medium">{deployAvg}</span> a day on average
               </span>
             </div>
           </div>
-          <Chart
-            data={depDurations}
-            labels={depLabels}
-            name="Duration"
-            color="#10b981"
-            formatValue={(v) => `${v} ms`}
+          <Heatmap
+            data={deployHeatmapData}
+            weeks={26}
+            unit={{ one: "deploy", other: "deploys" }}
+            color="green"
+            steps={4}
+            bloom="low"
+            weekStart={1}
+            animate
           />
         </div>
       </div>

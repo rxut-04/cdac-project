@@ -432,9 +432,13 @@ export function DashboardPage({
       setSyncStatus("ok");
     } catch (err: any) {
       console.debug("Dashboard summary sync error:", err);
+      const status = err?.response?.status;
       const msg = err?.response?.data?.error || err?.message || "Backend waking up or unreachable";
       setSyncStatus("error");
       setSyncError(msg);
+      if (status === 401 || status === 403) {
+        return;
+      }
       // Fallback: try basic /repos endpoint if summary failed
       try {
         const basicRepos = await repoApi.list();
@@ -458,11 +462,14 @@ export function DashboardPage({
           setSyncStatus("ok");
           setSyncError(null);
         }
-      } catch {
-        // Auto-retry once in 4s (handles Render cold start)
-        setTimeout(() => {
-          refreshDashboard();
-        }, 4000);
+      } catch (fallbackErr: any) {
+        const fallbackStatus = fallbackErr?.response?.status;
+        if (fallbackStatus !== 401 && fallbackStatus !== 403) {
+          // Auto-retry once in 4s (handles Render cold start)
+          setTimeout(() => {
+            refreshDashboard();
+          }, 4000);
+        }
       }
     }
   }, [username, userEmail]);
@@ -836,6 +843,12 @@ export function DashboardPage({
   const handleRepoDeleted = (name: string) => {
     setRepos((prev) => prev.filter((r) => r.name !== name));
     setSelectedRepoForTree(null);
+  };
+
+  const navigateTab = (tab: string) => {
+    setSelectedRepoForTree(null);
+    setActive(tab);
+    setMobileMenuOpen(false);
   };
 
   // -------------------------------------------------------------
@@ -3845,8 +3858,7 @@ export function DashboardPage({
                 isActive={active === "/dashboard"}
                 onClick={(e) => {
                   e.preventDefault();
-                  setActive("/dashboard");
-                  setMobileMenuOpen(false);
+                  navigateTab("/dashboard");
                 }}
               />
               <Sidebar001Item
@@ -3856,8 +3868,7 @@ export function DashboardPage({
                 isNew={true}
                 onClick={(e) => {
                   e.preventDefault();
-                  setActive("/activity");
-                  setMobileMenuOpen(false);
+                  navigateTab("/activity");
                 }}
               />
               <Sidebar001Item
@@ -3867,8 +3878,7 @@ export function DashboardPage({
                 isNew={true}
                 onClick={(e) => {
                   e.preventDefault();
-                  setActive("/timeline");
-                  setMobileMenuOpen(false);
+                  navigateTab("/timeline");
                 }}
               />
               <Sidebar001Item
@@ -3878,8 +3888,7 @@ export function DashboardPage({
                 isNew={true}
                 onClick={(e) => {
                   e.preventDefault();
-                  setActive("/leaderboard");
-                  setMobileMenuOpen(false);
+                  navigateTab("/leaderboard");
                 }}
               />
               <Sidebar001Item
@@ -3889,8 +3898,7 @@ export function DashboardPage({
                 isNew={unreadNotifsCount > 0}
                 onClick={(e) => {
                   e.preventDefault();
-                  setActive("/notifications");
-                  setMobileMenuOpen(false);
+                  navigateTab("/notifications");
                 }}
               />
               <Sidebar001Item
@@ -3899,8 +3907,7 @@ export function DashboardPage({
                 isActive={active === "/quickstart"}
                 onClick={(e) => {
                   e.preventDefault();
-                  setActive("/quickstart");
-                  setMobileMenuOpen(false);
+                  navigateTab("/quickstart");
                 }}
               />
             </Sidebar001Section>
@@ -3913,8 +3920,7 @@ export function DashboardPage({
                 isActive={active === "/repositories"}
                 onClick={(e) => {
                   e.preventDefault();
-                  setActive("/repositories");
-                  setMobileMenuOpen(false);
+                  navigateTab("/repositories");
                 }}
               />
               <Sidebar001Item
@@ -3923,9 +3929,7 @@ export function DashboardPage({
                 isActive={active === "/explore"}
                 onClick={(e) => {
                   e.preventDefault();
-                  setActive("/explore");
-                  setSelectedRepoForTree(null);
-                  setMobileMenuOpen(false);
+                  navigateTab("/explore");
                 }}
               />
               <Sidebar001Item
@@ -3934,8 +3938,7 @@ export function DashboardPage({
                 isActive={active === "/starred"}
                 onClick={(e) => {
                   e.preventDefault();
-                  setActive("/starred");
-                  setMobileMenuOpen(false);
+                  navigateTab("/starred");
                 }}
               />
               <Sidebar001Item
@@ -3944,8 +3947,7 @@ export function DashboardPage({
                 isActive={active === "/new"}
                 onClick={(e) => {
                   e.preventDefault();
-                  setActive("/new");
-                  setMobileMenuOpen(false);
+                  navigateTab("/new");
                 }}
               />
               <Sidebar001Item
@@ -3954,8 +3956,7 @@ export function DashboardPage({
                 isActive={active === "/import"}
                 onClick={(e) => {
                   e.preventDefault();
-                  setActive("/import");
-                  setMobileMenuOpen(false);
+                  navigateTab("/import");
                 }}
               />
               <Sidebar001Item
@@ -3964,8 +3965,7 @@ export function DashboardPage({
                 isActive={active === "/recent"}
                 onClick={(e) => {
                   e.preventDefault();
-                  setActive("/recent");
-                  setMobileMenuOpen(false);
+                  navigateTab("/recent");
                 }}
               />
             </Sidebar001Section>
@@ -3984,8 +3984,7 @@ export function DashboardPage({
                   isNew={true}
                   onClick={(e) => {
                     e.preventDefault();
-                    setActive("/pulls");
-                    setMobileMenuOpen(false);
+                    navigateTab("/pulls");
                   }}
                 />
                 <Sidebar001Item
@@ -3994,8 +3993,7 @@ export function DashboardPage({
                   isActive={active === "/issues"}
                   onClick={(e) => {
                     e.preventDefault();
-                    setActive("/issues");
-                    setMobileMenuOpen(false);
+                    navigateTab("/issues");
                   }}
                 />
                 <Sidebar001Item
@@ -4004,8 +4002,7 @@ export function DashboardPage({
                   isActive={active === "/reviews"}
                   onClick={(e) => {
                     e.preventDefault();
-                    setActive("/reviews");
-                    setMobileMenuOpen(false);
+                    navigateTab("/reviews");
                   }}
                 />
                 <Sidebar001Item
@@ -4014,8 +4011,7 @@ export function DashboardPage({
                   isActive={active === "/discussions"}
                   onClick={(e) => {
                     e.preventDefault();
-                    setActive("/discussions");
-                    setMobileMenuOpen(false);
+                    navigateTab("/discussions");
                   }}
                 />
               </Sidebar001Group>
@@ -4034,8 +4030,7 @@ export function DashboardPage({
                   isActive={active === "/profile"}
                   onClick={(e) => {
                     e.preventDefault();
-                    setActive("/profile");
-                    setMobileMenuOpen(false);
+                    navigateTab("/profile");
                   }}
                 />
                 <Sidebar001Item
@@ -4044,8 +4039,7 @@ export function DashboardPage({
                   isActive={active === "/tokens"}
                   onClick={(e) => {
                     e.preventDefault();
-                    setActive("/tokens");
-                    setMobileMenuOpen(false);
+                    navigateTab("/tokens");
                   }}
                 />
                 <Sidebar001Item
@@ -4054,8 +4048,7 @@ export function DashboardPage({
                   isActive={active === "/ssh"}
                   onClick={(e) => {
                     e.preventDefault();
-                    setActive("/ssh");
-                    setMobileMenuOpen(false);
+                    navigateTab("/ssh");
                   }}
                 />
                 <Sidebar001Item
@@ -4064,8 +4057,7 @@ export function DashboardPage({
                   isActive={active === "/settings"}
                   onClick={(e) => {
                     e.preventDefault();
-                    setActive("/settings");
-                    setMobileMenuOpen(false);
+                    navigateTab("/settings");
                   }}
                 />
                 <Sidebar001Item
@@ -4188,7 +4180,7 @@ export function DashboardPage({
 
             <button
               type="button"
-              onClick={() => setActive("/notifications")}
+              onClick={() => navigateTab("/notifications")}
               className="relative size-8 rounded-md border border-border/50 flex items-center justify-center text-foreground/60 hover:text-foreground hover:bg-foreground/5 transition-all"
             >
               <Bell className="size-4" />
@@ -4199,7 +4191,7 @@ export function DashboardPage({
 
             <button
               type="button"
-              onClick={() => setActive("/profile")}
+              onClick={() => navigateTab("/profile")}
               className="flex items-center gap-2 pl-2 border-l border-border/50 hover:opacity-80 transition-opacity"
             >
               <div className="size-7 rounded-md bg-accent-pro/15 border border-accent-pro/30 text-accent-pro font-bold text-xs flex items-center justify-center uppercase">

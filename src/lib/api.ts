@@ -19,15 +19,23 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-// Intercept 401 unauthorized: clear token and redirect to login
+// Intercept 401/403 unauthorized on auth-protected dashboard/user endpoints
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
+    const status = error.response?.status;
+    const url: string = error.config?.url || "";
+    const isAuthProtectedDashboardCall =
+      url === "/repos" ||
+      url.startsWith("/dashboard/") ||
+      url.startsWith("/user/") ||
+      url.startsWith("/discussions");
+
+    if (status === 401 || (status === 403 && isAuthProtectedDashboardCall)) {
       localStorage.removeItem("token");
       localStorage.removeItem("mygit_user");
-      if (typeof window !== "undefined" && window.location.hash === "#dashboard") {
-        window.location.hash = "#login";
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event("mygit:auth-invalid"));
       }
     }
     return Promise.reject(error);

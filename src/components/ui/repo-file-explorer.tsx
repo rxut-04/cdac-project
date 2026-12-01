@@ -18,6 +18,8 @@ import { BarsSpinner } from "@/components/bars-spinner";
 import { Badge } from "@/components/badge";
 import { ChromaticButton } from "@/components/chromatic-button";
 import { RichButton } from "@/components/rich-button";
+import { NumberTicker } from "@/components/ui/number-ticker";
+import { Hourglass } from "@/components/ui/hourglass";
 import {
   ArrowLeft,
   GitBranch,
@@ -532,9 +534,9 @@ export function RepoFileExplorer({
     }
   };
 
-  const initialFiles = useMemo(() => getInitialFilesForRepo(currentRepoName, ownerUsername), [currentRepoName, ownerUsername]);
-  const [files, setFiles] = useState<RepoFile[]>(initialFiles);
-  const [selectedPath, setSelectedPath] = useState<string>("README.md");
+  const [files, setFiles] = useState<RepoFile[]>([]);
+  const [filesLoading, setFilesLoading] = useState(true);
+  const [selectedPath, setSelectedPath] = useState<string>("");
   const [searchQuery, setSearchQuery] = useState("");
 
   // In-browser file editor states
@@ -1062,6 +1064,9 @@ export function RepoFileExplorer({
   // Fetch files for active branch
   useEffect(() => {
     let isMounted = true;
+    setFilesLoading(true);
+    setFiles([]);
+    setSelectedPath("");
     api.get(`/repos/${encodeURIComponent(currentRepoName)}/files?branch=${encodeURIComponent(currentBranch)}`)
       .then((res) => {
         if (!isMounted) return;
@@ -1072,10 +1077,19 @@ export function RepoFileExplorer({
             status: "added",
           }));
           setFiles(liveFiles);
-          setSelectedPath(liveFiles[0]?.path || "README.md");
+          setSelectedPath(liveFiles[0]?.path || "");
+        } else {
+          setFiles([]);
+          setSelectedPath("");
         }
       })
-      .catch(() => {});
+      .catch(() => {
+        if (!isMounted) return;
+        setFiles([]);
+      })
+      .finally(() => {
+        if (isMounted) setFilesLoading(false);
+      });
 
     return () => { isMounted = false; };
   }, [currentRepoName, currentBranch]);
@@ -1918,19 +1932,39 @@ export function RepoFileExplorer({
               </div>
 
               <div className="flex-1 overflow-auto p-1.5">
-                <FileTree
-                  key={searchQuery.trim() ? "searching" : "collapsed"}
-                  nodes={treeNodes}
-                  defaultExpanded={searchQuery.trim() ? true : []}
-                  selected={selectedPath}
-                  onSelectedChange={(path, node) => {
-                    if (!node.children) {
-                      setSelectedPath(path);
-                    }
-                  }}
-                  label={`${currentRepoName} files`}
-                  maxHeight="440px"
-                />
+                {filesLoading ? (
+                  <div className="h-full min-h-[260px] flex flex-col items-center justify-center gap-3 text-xs font-mono text-foreground/55">
+                    <Hourglass />
+                    <div className="flex items-baseline gap-0.5 text-foreground">
+                      <NumberTicker
+                        value={99}
+                        startValue={0}
+                        className="text-xl font-semibold tracking-tight tabular-nums"
+                      />
+                      <span className="text-xs text-foreground/50">%</span>
+                    </div>
+                    <span>Loading file tree...</span>
+                  </div>
+                ) : files.length === 0 ? (
+                  <div className="h-full min-h-[260px] flex flex-col items-center justify-center gap-1.5 text-center px-4 text-xs font-mono text-foreground/50">
+                    <FileText className="size-5 text-foreground/30" />
+                    <span>No files on branch "{currentBranch}"</span>
+                  </div>
+                ) : (
+                  <FileTree
+                    key={searchQuery.trim() ? "searching" : "collapsed"}
+                    nodes={treeNodes}
+                    defaultExpanded={searchQuery.trim() ? true : []}
+                    selected={selectedPath}
+                    onSelectedChange={(path, node) => {
+                      if (!node.children) {
+                        setSelectedPath(path);
+                      }
+                    }}
+                    label={`${currentRepoName} files`}
+                    maxHeight="440px"
+                  />
+                )}
               </div>
             </div>
 
@@ -1938,7 +1972,7 @@ export function RepoFileExplorer({
             <div className="flex flex-col min-w-0 rounded-xl overflow-hidden border border-border/50 bg-foreground/5 shadow-sm">
               <div className="px-3 py-2 border-b border-border/40 bg-foreground/5 flex items-center justify-between gap-2">
                 <span className="text-xs font-mono text-foreground/70 truncate">
-                  {selectedFile ? selectedFile.path : "No file selected"}
+                  {filesLoading ? "Loading source..." : selectedFile ? selectedFile.path : "No file selected"}
                 </span>
                 <div className="flex items-center gap-1.5 shrink-0">
                   {isOwner ? (
@@ -1988,14 +2022,48 @@ export function RepoFileExplorer({
                   </RichButton>
                 </div>
               </div>
-              <CodeBlock
-                className="w-full h-full min-h-[500px]"
-                filename={selectedFile ? selectedFile.path : "README.md"}
-                language={getLanguageForPath(selectedFile ? selectedFile.path : "README.md")}
-                code={selectedFile ? selectedFile.code : "// No file selected"}
-                showLineNumbers={true}
-                collapseAfter={false}
-              />
+              {filesLoading ? (
+                <div className="w-full h-full min-h-[500px] flex flex-col items-center justify-center gap-3 text-xs font-mono text-foreground/55">
+                  <Hourglass />
+                  <div className="flex items-baseline gap-1 text-foreground">
+                    <NumberTicker
+                      value={99}
+                      startValue={0}
+                      className="text-4xl font-semibold tracking-tighter tabular-nums"
+                    />
+                    <span className="text-sm text-foreground/50">%</span>
+                  </div>
+                  <span>Loading source code...</span>
+                </div>
+              ) : selectedFile ? (
+                <CodeBlock
+                  className="w-full h-full min-h-[500px]"
+                  filename={selectedFile.path}
+                  language={getLanguageForPath(selectedFile.path)}
+                  code={selectedFile.code}
+                  showLineNumbers={true}
+                  collapseAfter={false}
+                />
+              ) : (
+                <div className="w-full h-full min-h-[500px] flex flex-col items-center justify-center gap-3 text-center px-6 text-xs font-mono text-foreground/50">
+                  <Code className="size-6 text-foreground/30" />
+                  <span>This repository has no files on "{currentBranch}" yet.</span>
+                  {isOwner && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditorPath("README.md");
+                        setEditorContent(`# ${currentRepoName}\n`);
+                        setEditorMessage("Initial commit");
+                        setFileEditorOpen(true);
+                      }}
+                      className="px-3 py-1.5 rounded-md border border-border/60 bg-background hover:bg-foreground/10 text-xs font-medium text-foreground"
+                    >
+                      + Create README.md
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Far Right Side: Repo AI Chatbot beside CodeBlock */}
