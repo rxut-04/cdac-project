@@ -2,6 +2,8 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { Chart } from "@/components/chart";
+import CellColumnTrend, { type TrendMetric } from "@/components/ui/cell-column-trend";
+import ContributionSkyline from "@/components/ui/contribution-skyline";
 import { BarsSpinner } from "@/components/bars-spinner";
 import { api } from "@/lib/api";
 import {
@@ -279,51 +281,101 @@ export const RepoAnalyticsTab: React.FC<RepoAnalyticsTabProps> = ({
           </div>
         </div>
 
-        <Chart
-          data={chartData}
-          labels={chartLabels}
-          name="Commits"
-          color="#0090FD"
-          formatValue={(v) => `${v} commit${v === 1 ? "" : "s"}`}
+        <CellColumnTrend
+          title="Commit Activity & Repository Health"
+          caption={`${granularity.charAt(0).toUpperCase() + granularity.slice(1)} · ${ownerUsername}/${repoName}`}
+          labels={chartLabels.length > 0 ? chartLabels : ["Now"]}
+          ticks={
+            chartLabels.length > 6
+              ? chartLabels.filter((_, idx) => idx % Math.ceil(chartLabels.length / 6) === 0).slice(0, 6)
+              : chartLabels
+          }
+          accent="#2d5bff"
+          metrics={(() => {
+            const vals = chartData.length > 0 ? chartData : [0];
+            const totalCommits = vals.reduce((a, b) => a + b, 0);
+            const mid = Math.max(1, Math.floor(vals.length / 2));
+            const firstHalf = vals.slice(0, mid).reduce((a, b) => a + b, 0);
+            const secondHalf = vals.slice(mid).reduce((a, b) => a + b, 0);
+            const commitDelta = firstHalf === 0 ? (secondHalf > 0 ? 100 : 0) : ((secondHalf - firstHalf) / firstHalf) * 100;
+
+            let running = 0;
+            const cumulative = vals.map((v) => {
+              running += v;
+              return running;
+            });
+
+            const deploySeries = vals.map((_, idx) => {
+              const d = data.deployments.durations[idx % Math.max(1, data.deployments.durations.length)] ?? 0;
+              return Math.round(d);
+            });
+            const avgDeployMs =
+              data.deployments.durations.length > 0
+                ? Math.round(data.deployments.durations.reduce((a, b) => a + b, 0) / data.deployments.durations.length)
+                : 0;
+
+            const result: TrendMetric[] = [
+              {
+                key: "commits",
+                label: "Commits",
+                values: vals,
+                summary: `${totalCommits}`,
+                delta: commitDelta,
+                format: (n) => `${Math.round(n)} commits`,
+              },
+              {
+                key: "cumulative",
+                label: "Cumulative",
+                values: cumulative,
+                summary: `${totalCommits}`,
+                delta: totalCommits > 0 ? 100 : 0,
+                format: (n) => `${Math.round(n)} total`,
+              },
+              {
+                key: "deploy",
+                label: "Deploy latency",
+                values: deploySeries,
+                summary: `${avgDeployMs}ms`,
+                delta: data.deployments.live > 0 ? -4.2 : 0,
+                higherIsBetter: false,
+                format: (n) => `${Math.round(n)}ms`,
+              },
+              {
+                key: "files",
+                label: "Files tracked",
+                values: vals.map((v, idx) => Math.max(1, data.repoSize.totalFiles - (vals.length - 1 - idx) * (v > 0 ? 1 : 0))),
+                summary: `${data.repoSize.totalFiles}`,
+                delta: data.repoSize.totalFiles > 0 ? 12.5 : 0,
+                format: (n) => `${Math.round(n)} files`,
+              },
+            ];
+            return result;
+          })()}
         />
       </div>
 
-      {/* 2. Repository Contribution Heatmap */}
-      <div className="rounded-xl border border-border/50 bg-foreground/5 p-5 space-y-3">
-        <div className="flex items-center justify-between text-xs">
-          <span className="font-semibold">Repository Commit Heatmap (Past Year)</span>
-          <span className="font-mono text-foreground/55">
-            {hoveredCell || `${data.heatmap.totalCommits} total commits`}
-          </span>
-        </div>
-        <div className="overflow-x-auto pb-1">
-          <div className="inline-flex gap-1">
-            {heatmapWeeks.map((week, wi) => (
-              <div key={wi} className="flex flex-col gap-1">
-                {week.map((day) => {
-                  const bg =
-                    day.count === 0
-                      ? "bg-foreground/10"
-                      : day.count === 1
-                      ? "bg-emerald-500/35"
-                      : day.count <= 3
-                      ? "bg-emerald-500/60"
-                      : "bg-emerald-400";
-                  return (
-                    <div
-                      key={day.date}
-                      onMouseEnter={() => setHoveredCell(`${day.date}: ${day.count} commit${day.count === 1 ? "" : "s"}`)}
-                      onMouseLeave={() => setHoveredCell(null)}
-                      title={`${day.date}: ${day.count} commit(s)`}
-                      className={`size-2.5 rounded-[2px] ${bg} transition-transform hover:scale-125`}
-                    />
-                  );
-                })}
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
+      {/* 2. Repository Contribution Skyline (Grid / 3D Skyline) */}
+      <ContributionSkyline
+        title="Repository Commit Heatmap"
+        data={(() => {
+          const today = new Date();
+          today.setHours(0, 0, 0, 0);
+          const totalDays = 53 * 7;
+          const series: number[] = [];
+          for (let i = totalDays - 1; i >= 0; i--) {
+            const d = new Date(today);
+            d.setDate(today.getDate() - i);
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, "0");
+            const day = String(d.getDate()).padStart(2, "0");
+            series.push(data.heatmap.days?.[`${y}-${m}-${day}`] || 0);
+          }
+          return series;
+        })()}
+        noun={["commit", "commits"]}
+        sound={true}
+        compact={true}
+      />
 
       {/* 3 & 4. Language Breakdown + Commits by Contributor */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">

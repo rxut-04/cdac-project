@@ -11,6 +11,7 @@ import { DashboardReviewsTab } from "@/components/ui/dashboard-reviews-tab";
 import { DashboardCommandPalette } from "@/components/ui/dashboard-command-palette";
 import { Commit3DTimelineTab } from "@/components/ui/commit-3d-timeline-tab";
 import { LeaderboardTab } from "@/components/ui/leaderboard-tab";
+import { TypingAnimation } from "@/components/ui/typing-animation";
 import {
   Sidebar001,
   Sidebar001Content,
@@ -3360,9 +3361,15 @@ export function DashboardPage({
                 <span className="text-foreground/70 font-medium">Dashboard</span>
               </div>
 
-              <h1 className="text-3xl font-bold tracking-tight text-foreground">
-                Welcome back, {username}
-              </h1>
+              <TypingAnimation
+                key={profileData.username || username}
+                as="h1"
+                duration={55}
+                startOnView={false}
+                className="text-3xl font-bold tracking-tight text-foreground"
+              >
+                {`Welcome back, ${profileData.username || username} 👋`}
+              </TypingAnimation>
 
               {syncStatus === "loading" && (
                 <div className="p-3 rounded-lg border border-border/50 bg-foreground/5 text-xs font-mono text-foreground/60 flex items-center gap-3">

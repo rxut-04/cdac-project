@@ -13,6 +13,7 @@ import { DiffViewer, FileDiff } from "@/components/ui/diff-viewer";
 import { ReasoningThread, type ThreadMessage } from "@/components/ui/reasoning-thread";
 import { RepoAnalyticsTab } from "@/components/ui/repo-analytics-tab";
 import { AiChatEmptyShowcase, DeploymentsEmptyShowcase } from "@/components/ui/repo-empty-showcase";
+import { RepoEnvVarsPanel } from "@/components/ui/repo-env-vars-panel";
 import { BarsSpinner } from "@/components/bars-spinner";
 import { Badge } from "@/components/badge";
 import { ChromaticButton } from "@/components/chromatic-button";
@@ -3362,6 +3363,10 @@ export function RepoFileExplorer({
               </div>
             )}
           </div>
+
+          {isOwner && (
+            <RepoEnvVarsPanel ownerUsername={ownerUsername} repoName={currentRepoName} />
+          )}
         </div>
       )}
 

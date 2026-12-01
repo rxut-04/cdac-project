@@ -104,8 +104,8 @@ export function SmokeLogin({
   const [theme, setTheme] = useState(defaultTheme);
   const [showPw, setShowPw] = useState(false);
   const [busy, setBusy] = useState(null as null | "form" | SmokeLoginProvider);
-  const [emailVal, setEmailVal] = useState(mode === "login" ? "alex@mygit.dev" : "");
-  const [pwVal, setPwVal] = useState(mode === "login" ? "gitpassword123" : "");
+  const [emailVal, setEmailVal] = useState("");
+  const [pwVal, setPwVal] = useState("");
   const [nameVal, setNameVal] = useState("");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [pendingVerification, setPendingVerification] = useState(false);

@@ -35,6 +35,7 @@ export type ContributionSkylineProps = {
   /** 0 to 1 */
   volume?: number;
   autoplay?: boolean;
+  compact?: boolean;
   className?: string;
   headerAction?: ReactNode;
 };
@@ -331,6 +332,7 @@ export default function ContributionSkyline({
   sound = true,
   volume = 0.8,
   autoplay = false,
+  compact = false,
   className = "",
   headerAction,
 }: ContributionSkylineProps) {
@@ -432,9 +434,14 @@ export default function ContributionSkyline({
   const flatH = useMemo(() => {
     const left = narrow ? 26 : 32;
     const pitch = (w - (narrow ? 32 : 48) - left) / WEEKS;
-    return Math.max(116, Math.round(pitch * 7 + 30));
-  }, [w, narrow, WEEKS]);
-  const skyH = narrow ? Math.round(Math.min(280, (w - 32) * 0.56 + 34)) : 320;
+    const base = Math.max(116, Math.round(pitch * 7 + 30));
+    return compact ? Math.max(74, Math.round(base * 0.6)) : base;
+  }, [w, narrow, WEEKS, compact]);
+  const skyH = narrow
+    ? Math.round(Math.min(compact ? 170 : 280, (w - 32) * (compact ? 0.34 : 0.56) + 24))
+    : compact
+      ? 192
+      : 320;
   const H = useMotionValue(defaultSkyline ? skyH : flatH);
   useEffect(() => {
     const update = () =>
@@ -939,14 +946,14 @@ export default function ContributionSkyline({
   return (
     <div
       ref={rootRef}
-      className={`relative w-full overflow-hidden rounded-2xl border border-border/50 bg-foreground/5 text-foreground shadow-sm ${narrow ? "p-4" : "p-6"} ${className}`}
+      className={`relative w-full overflow-hidden rounded-2xl border border-border/50 bg-foreground/5 text-foreground shadow-sm ${narrow || compact ? "p-4" : "p-6"} ${className}`}
       onPointerDownCapture={() => (touched.current = true)}
       onKeyDownCapture={() => (touched.current = true)}
     >
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h3
-            className={`truncate font-semibold tracking-[-0.02em] text-foreground ${narrow ? "text-[17px]" : "text-[19px]"}`}
+            className={`truncate font-semibold tracking-[-0.02em] text-foreground ${compact ? "text-[15px]" : narrow ? "text-[17px]" : "text-[19px]"}`}
           >
             {title}
           </h3>

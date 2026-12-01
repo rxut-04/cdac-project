@@ -225,6 +225,27 @@ export const repoApi = {
     const res = await api.post(`/repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}/pulls/${number}/comments`, { commentText });
     return res.data;
   },
+
+  listEnvVars: async (
+    owner: string,
+    name: string
+  ): Promise<Array<{ id: number; key: string; value: string; secret: boolean; updatedAt: string }>> => {
+    const res = await api.get(`/repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}/env`);
+    return res.data;
+  },
+
+  upsertEnvVars: async (
+    owner: string,
+    name: string,
+    payload: { key?: string; value?: string; envText?: string; secret?: boolean }
+  ): Promise<Array<{ id: number; key: string; value: string; secret: boolean; updatedAt: string }>> => {
+    const res = await api.put(`/repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}/env`, payload);
+    return res.data;
+  },
+
+  deleteEnvVar: async (owner: string, name: string, key: string): Promise<void> => {
+    await api.delete(`/repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}/env/${encodeURIComponent(key)}`);
+  },
 };
 
 export const dashboardApi = {
