@@ -37,7 +37,7 @@
 # Proxy /api calls to live Render Spring Boot backend
 [[redirects]]
   from = "/api/*"
-  to = "https://mygit-backend-y27o.onrender.com/api/:splat"
+  to = "https://32-237-77-19.sslip.io/api/:splat"
   status = 200
   force = true
 

@@ -92,7 +92,7 @@ function AppContent() {
 
   // Pre-warm Render backend on app load so login/signup is instant instead of hitting cold-start delay
   useEffect(() => {
-    fetch("https://mygit-backend-y27o.onrender.com/api/health").catch(() => {});
+    fetch("https://32-237-77-19.sslip.io/api/health").catch(() => {});
   }, []);
 
   // Handle invalid/expired backend JWT events from api interceptor
@@ -218,6 +218,7 @@ function AppContent() {
     return (
       <DashboardPage
         userEmail={currentEmail}
+        userAvatarUrl={isSignedIn ? user?.imageUrl : undefined}
         onSignOut={async () => {
           authApi.logout();
           if (isSignedIn) {

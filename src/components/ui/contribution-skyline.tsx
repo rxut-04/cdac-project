@@ -751,13 +751,20 @@ export default function ContributionSkyline({
       ctx.font = `${st.narrow ? 10 : 11}px -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif`;
       ctx.textBaseline = "middle";
       let lastMonth = -1;
+      let lastLabelX = -Infinity;
       for (const c of cells) {
         if (c.d !== 0 && !(c.w === 0 && c.d === cells[0].d)) continue;
         const m = c.date.getMonth();
         if (m === lastMonth) continue;
         lastMonth = m;
         if (c.w > Wk - 2) continue;
+        // Skip a 1-week partial starting month when the very next week starts a new month
+        if (c.w === 0 && cells.some((n) => n.w === 1 && n.d === 0 && n.date.getMonth() !== m)) {
+          continue;
+        }
         const [x, y] = scr(c.w + 0.1, 7.75 + 0.25 * e, 0);
+        if (x - lastLabelX < 26) continue;
+        lastLabelX = x;
         ctx.textAlign = "left";
         ctx.globalAlpha = 1 - 0.25 * e;
         ctx.fillText(MON[m], x, y);

@@ -6,7 +6,9 @@ import { api, repoApi, authApi, dashboardApi } from "@/lib/api";
 import { RepoFileExplorer } from "@/components/ui/repo-file-explorer";
 import { ContributionHeatmap } from "@/components/ui/contribution-heatmap";
 import { BarsSpinner } from "@/components/bars-spinner";
-import { RichButton } from "@/components/rich-button";
+import { DitherButton } from "@/components/dithercn/dither-button";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar-1";
+import { Button } from "@/components/ui/button";
 import { DashboardReviewsTab } from "@/components/ui/dashboard-reviews-tab";
 import { DashboardCommandPalette } from "@/components/ui/dashboard-command-palette";
 import { Commit3DTimelineTab } from "@/components/ui/commit-3d-timeline-tab";
@@ -71,11 +73,13 @@ import {
 
 export interface DashboardPageProps {
   userEmail?: string;
+  userAvatarUrl?: string;
   onSignOut?: () => void;
 }
 
 export function DashboardPage({
   userEmail = "alex@mygit.dev",
+  userAvatarUrl,
   onSignOut,
 }: DashboardPageProps) {
   const [active, setActive] = useState("/dashboard");
@@ -83,6 +87,20 @@ export function DashboardPage({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [cliModalOpen, setCliModalOpen] = useState(false);
+  const [headerSearch, setHeaderSearch] = useState("");
+  const [headerSearchOpen, setHeaderSearchOpen] = useState(false);
+  const searchBoxRef = React.useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!headerSearchOpen) return;
+    const handleClickOutside = (e: MouseEvent) => {
+      if (searchBoxRef.current && !searchBoxRef.current.contains(e.target as Node)) {
+        setHeaderSearchOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [headerSearchOpen]);
 
   const storedUser = authApi.getStoredUser();
   const username = storedUser?.username || userEmail.split("@")[0] || "user";
@@ -1290,14 +1308,17 @@ export function DashboardPage({
                   Manage repositories hosted on the byte-compatible edge
                 </p>
               </div>
-              <button
+              <DitherButton
                 type="button"
+                size="sm"
+                color="green"
+                bloom="low"
                 onClick={() => setActive("/new")}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-accent-pro text-white text-xs font-medium hover:opacity-90 transition-opacity self-start sm:self-auto shadow-sm"
+                className="self-start sm:self-auto text-xs"
               >
                 <Plus className="size-3.5" />
                 <span>New Repository</span>
-              </button>
+              </DitherButton>
             </div>
 
             {/* Search & Filters */}
@@ -1664,7 +1685,7 @@ export function DashboardPage({
                   </div>
                   <div className="space-y-1 pt-2.5 border-t border-neutral-800">
                     <p className="text-neutral-500 font-sans font-medium text-[11px]"># Option 2: Link an existing repository</p>
-                    <p className="text-cyan-400">mygit remote add origin https://mygit-backend-y27o.onrender.com/api/repos/{createdRepoSetup}</p>
+                    <p className="text-cyan-400">mygit remote add origin https://32-237-77-19.sslip.io/api/repos/{createdRepoSetup}</p>
                     <p className="text-cyan-400">mygit push origin main</p>
                   </div>
                 </div>
@@ -3339,8 +3360,11 @@ export function DashboardPage({
               <p className="text-xs text-foreground/60">
                 Permanently delete your developer profile, repositories, access tokens, and edge storage.
               </p>
-              <button
+              <DitherButton
                 type="button"
+                color="red"
+                fill="hatched"
+                size="sm"
                 onClick={async () => {
                   if (confirm("Are you sure you want to permanently delete your developer account and all repositories?")) {
                     try {
@@ -3351,10 +3375,9 @@ export function DashboardPage({
                     }
                   }
                 }}
-                className="px-4 py-2 rounded-md bg-accent-pro text-white text-xs font-medium hover:opacity-90"
               >
                 Delete account
-              </button>
+              </DitherButton>
             </div>
           </div>
         );
@@ -3659,7 +3682,7 @@ export function DashboardPage({
                   {[
                     { label: "Authenticate CLI (Google/Email)", cmd: cliLoginCmd },
                     { label: "Create Cloud Repository", cmd: "mygit repo create my-project" },
-                    { label: "Clone repository", cmd: "mygit clone https://mygit-backend-y27o.onrender.com/api/repos/" + username + "/mygit-kernel" },
+                    { label: "Clone repository", cmd: "mygit clone https://32-237-77-19.sslip.io/api/repos/" + username + "/mygit-kernel" },
                     { label: "Push code", cmd: "mygit push origin main" },
                   ].map((item) => (
                     <div key={item.label} className="p-2.5 rounded border border-border/40 bg-background/80 space-y-1">
@@ -4105,7 +4128,7 @@ export function DashboardPage({
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col h-full overflow-hidden bg-background border-l border-border/50">
         {/* Top bar header */}
-        <header className="shrink-0 flex items-center justify-between px-6 py-3.5 border-b border-border/50 bg-background">
+        <header className="relative z-40 shrink-0 flex items-center justify-between px-6 py-3.5 border-b border-border/50 bg-background">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -4122,24 +4145,26 @@ export function DashboardPage({
           <div className="flex items-center gap-2.5">
             {/* Toggle back to Landing Page */}
             {onSignOut && (
-              <RichButton
+              <DitherButton
                 type="button"
                 size="sm"
-                color="zinc"
+                variant="outline"
+                color="grey"
                 onClick={onSignOut}
                 title="Toggle back to Landing Page"
                 className="text-xs"
               >
                 <Globe className="size-3.5" />
                 <span className="hidden sm:inline">Landing Page</span>
-              </RichButton>
+              </DitherButton>
             )}
 
             {/* CLI Access & Token Modal Button */}
-            <RichButton
+            <DitherButton
               type="button"
               size="sm"
-              color="emerald"
+              color="green"
+              bloom="low"
               onClick={() => setCliModalOpen(true)}
               title="Copy CLI Login Command & Terminal Access"
               aria-label="CLI Token"
@@ -4147,13 +4172,13 @@ export function DashboardPage({
             >
               <Terminal className="size-3.5" />
               <span className="hidden sm:inline">CLI Token</span>
-            </RichButton>
+            </DitherButton>
 
             {/* Light / Dark Mode Toggle Button */}
-            <RichButton
+            <DitherButton
               type="button"
               size="sm"
-              color={isDark ? "amber" : "sky"}
+              color={isDark ? "orange" : "blue"}
               onClick={toggleTheme}
               title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
               aria-label="Toggle theme"
@@ -4170,12 +4195,160 @@ export function DashboardPage({
                   <span className="hidden sm:inline">Dark</span>
                 </>
               )}
-            </RichButton>
+            </DitherButton>
 
-            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-md border border-border/50 bg-foreground/5 text-xs text-foreground/50 w-52">
-              <Search className="size-3.5" />
-              <span>Search...</span>
-              <kbd className="ml-auto text-[10px] font-mono opacity-50 px-1 rounded bg-foreground/10">⌘K</kbd>
+            <div ref={searchBoxRef} className="relative hidden sm:block w-56">
+              <div className="flex items-center gap-2 px-3 py-1.5 rounded-md border border-border/50 bg-foreground/5 text-xs text-foreground focus-within:border-foreground/30 focus-within:bg-background transition-colors">
+                <Search className="size-3.5 text-foreground/50 shrink-0" />
+                <input
+                  type="text"
+                  value={headerSearch}
+                  onFocus={() => setHeaderSearchOpen(true)}
+                  onChange={(e) => {
+                    setHeaderSearch(e.target.value);
+                    setHeaderSearchOpen(true);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Escape") {
+                      setHeaderSearchOpen(false);
+                      (e.target as HTMLInputElement).blur();
+                    } else if (e.key === "Enter") {
+                      e.preventDefault();
+                      const q = headerSearch.trim().toLowerCase();
+                      const firstRepo = repos.find(
+                        (r) =>
+                          !q ||
+                          r.name.toLowerCase().includes(q) ||
+                          (r.description || "").toLowerCase().includes(q)
+                      );
+                      if (firstRepo) {
+                        setSelectedRepoForTree(firstRepo);
+                        setActive("/repositories");
+                        setHeaderSearch("");
+                        setHeaderSearchOpen(false);
+                        return;
+                      }
+                      const firstView = [
+                        { label: "Overview", path: "/dashboard" },
+                        { label: "Your Repositories", path: "/repositories" },
+                        { label: "Explore Repositories", path: "/explore" },
+                        { label: "New Repository", path: "/new" },
+                        { label: "Pull Requests", path: "/pulls" },
+                        { label: "Issues", path: "/issues" },
+                        { label: "Notifications", path: "/notifications" },
+                        { label: "Profile", path: "/profile" },
+                        { label: "Settings", path: "/settings" },
+                      ].find((v) => !q || v.label.toLowerCase().includes(q));
+                      if (firstView) {
+                        navigateTab(firstView.path);
+                        setHeaderSearch("");
+                        setHeaderSearchOpen(false);
+                      }
+                    }
+                  }}
+                  placeholder="Search repos or views..."
+                  className="w-full bg-transparent text-xs text-foreground placeholder:text-foreground/45 focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() =>
+                    window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", metaKey: true, ctrlKey: true }))
+                  }
+                  title="Open Command Palette (⌘K)"
+                  className="ml-auto text-[10px] font-mono text-foreground/50 hover:text-foreground px-1 rounded bg-foreground/10 shrink-0"
+                >
+                  ⌘K
+                </button>
+              </div>
+
+              {headerSearchOpen && (
+                <div className="absolute right-0 mt-1.5 w-72 rounded-xl border border-border/60 bg-background/95 backdrop-blur-xl shadow-2xl p-1.5 z-50 space-y-1">
+                  {(() => {
+                    const q = headerSearch.trim().toLowerCase();
+                    const matchedRepos = repos
+                      .filter(
+                        (r) =>
+                          !q ||
+                          r.name.toLowerCase().includes(q) ||
+                          (r.description || "").toLowerCase().includes(q)
+                      )
+                      .slice(0, 5);
+
+                    const views = [
+                      { label: "Overview", path: "/dashboard" },
+                      { label: "Your Repositories", path: "/repositories" },
+                      { label: "Explore Repositories", path: "/explore" },
+                      { label: "New Repository", path: "/new" },
+                      { label: "Pull Requests", path: "/pulls" },
+                      { label: "Issues", path: "/issues" },
+                      { label: "Notifications", path: "/notifications" },
+                      { label: "Profile", path: "/profile" },
+                      { label: "Settings", path: "/settings" },
+                    ].filter((v) => !q || v.label.toLowerCase().includes(q)).slice(0, 4);
+
+                    if (matchedRepos.length === 0 && views.length === 0) {
+                      return (
+                        <div className="px-3 py-4 text-center text-xs text-foreground/50 font-mono">
+                          No matches for &ldquo;{headerSearch}&rdquo;
+                        </div>
+                      );
+                    }
+
+                    return (
+                      <>
+                        {matchedRepos.length > 0 && (
+                          <div>
+                            <div className="px-2.5 py-1 text-[10px] font-mono uppercase tracking-wider text-foreground/45">
+                              Repositories
+                            </div>
+                            {matchedRepos.map((r) => (
+                              <button
+                                key={r.id}
+                                type="button"
+                                onClick={() => {
+                                  setSelectedRepoForTree(r);
+                                  setActive("/repositories");
+                                  setHeaderSearch("");
+                                  setHeaderSearchOpen(false);
+                                }}
+                                className="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-left text-xs hover:bg-foreground/10 transition-colors cursor-pointer"
+                              >
+                                <span className="font-mono font-medium truncate">{r.name}</span>
+                                <span className="text-[10px] text-foreground/45 shrink-0">
+                                  {r.isPrivate ? "Private" : "Public"}
+                                </span>
+                              </button>
+                            ))}
+                          </div>
+                        )}
+
+                        {views.length > 0 && (
+                          <div>
+                            <div className="px-2.5 py-1 text-[10px] font-mono uppercase tracking-wider text-foreground/45">
+                              Views
+                            </div>
+                            {views.map((v) => (
+                              <button
+                                key={v.path}
+                                type="button"
+                                onClick={() => {
+                                  navigateTab(v.path);
+                                  setHeaderSearch("");
+                                  setHeaderSearchOpen(false);
+                                }}
+                                className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-left text-xs hover:bg-foreground/10 transition-colors cursor-pointer"
+                              >
+                                <span>{v.label}</span>
+                                <span className="text-[10px] font-mono text-foreground/40">{v.path}</span>
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </>
+                    );
+                  })()}
+                </div>
+              )}
             </div>
 
             <button
@@ -4189,18 +4362,24 @@ export function DashboardPage({
               )}
             </button>
 
-            <button
+            <Button
               type="button"
+              variant="outline"
               onClick={() => navigateTab("/profile")}
-              className="flex items-center gap-2 pl-2 border-l border-border/50 hover:opacity-80 transition-opacity"
+              className="rounded-full p-0! pe-3! h-8 gap-2"
             >
-              <div className="size-7 rounded-md bg-accent-pro/15 border border-accent-pro/30 text-accent-pro font-bold text-xs flex items-center justify-center uppercase">
-                {username.slice(0, 2)}
-              </div>
-              <span className="hidden md:inline text-xs text-foreground/70 font-medium">
-                {username}
-              </span>
-            </button>
+              <Avatar className="size-8">
+                <AvatarImage
+                  src={
+                    userAvatarUrl ||
+                    "https://cdn.21st.dev/assets/localized/7bdeb01a33494b48dfd2e499ed79069c4d6538c0f8f0eeff3c6c323f3d29be4c.png"
+                  }
+                  alt={username}
+                />
+                <AvatarFallback>{username.slice(0, 2).toUpperCase()}</AvatarFallback>
+              </Avatar>
+              <span className="hidden md:inline text-xs font-medium">{username}</span>
+            </Button>
           </div>
         </header>
 

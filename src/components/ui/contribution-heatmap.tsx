@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { RichButton } from "@/components/rich-button";
+import { DitherButton } from "@/components/dithercn/dither-button";
 import { api } from "@/lib/api";
 import ContributionSkyline from "@/components/ui/contribution-skyline";
 
@@ -84,9 +84,9 @@ export const ContributionHeatmap: React.FC<ContributionHeatmapProps> = ({
       sound={true}
       headerAction={
         onCreateRepo ? (
-          <RichButton type="button" size="sm" color="default" onClick={onCreateRepo}>
+          <DitherButton type="button" size="sm" color="blue" bloom="low" onClick={onCreateRepo}>
             + New Repository
-          </RichButton>
+          </DitherButton>
         ) : undefined
       }
     />

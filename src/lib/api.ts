@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "https://mygit-backend-y27o.onrender.com/api";
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "https://32-237-77-19.sslip.io/api";
 
 export const api = axios.create({
   baseURL: API_BASE_URL,

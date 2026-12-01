@@ -12,6 +12,7 @@ import {
   Terminal,
 } from "lucide-react";
 import LiquidMetal from "@/components/ui/liquid-metal";
+import { SilkAurora } from "@/components/ui/silk-aurora";
 
 interface DocumentationPageProps {
   onBackHome: () => void;
@@ -92,16 +93,15 @@ export function DocumentationPage({ onBackHome, onDashboard }: DocumentationPage
   };
 
   return (
-    <LiquidMetal
-      variant="mercury"
-      distortion={1.05}
-      speed={0.9}
-      pointerInfluence
-      className="min-h-screen w-full rounded-none text-white"
-    >
-      <div className="min-h-screen w-full bg-black/45 backdrop-blur-[2px]">
+    <div className="relative min-h-screen w-full text-white">
+      {/* Full-viewport SilkAurora background */}
+      <div className="fixed inset-0 z-0">
+        <SilkAurora className="h-full w-full" />
+      </div>
+
+      <div className="relative z-10 min-h-screen w-full">
         {/* Sticky Top Header */}
-        <header className="sticky top-0 z-30 border-b border-white/15 bg-black/70 backdrop-blur-xl">
+        <header className="sticky top-0 z-30 border-b border-white/15 bg-black/55 backdrop-blur-xl">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <button
@@ -373,6 +373,6 @@ export function DocumentationPage({ onBackHome, onDashboard }: DocumentationPage
           </div>
         </main>
       </div>
-    </LiquidMetal>
+    </div>
   );
 }

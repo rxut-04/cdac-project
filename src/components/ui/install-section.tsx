@@ -221,7 +221,7 @@ export function InstallSection() {
 
             <div>
               <span className="text-[#b8ff3c]">dev@mygit</span> <span className="text-purple-400">~/my-app</span> <span className="text-cyan-400">(main)</span><br />
-              <span className="text-neutral-500">$</span> <span className="text-white font-medium">mygit remote add origin https://mygit-backend-y27o.onrender.com/api/repos/my-app</span>
+              <span className="text-neutral-500">$</span> <span className="text-white font-medium">mygit remote add origin https://32-237-77-19.sslip.io/api/repos/my-app</span>
               <div className="text-neutral-400 text-[11px] mt-0.5 pl-3 border-l border-neutral-800">
                 ✓ Linked remote &apos;origin&apos; (or use <span className="text-neutral-200">mygit repo create my-app --init</span>)
               </div>

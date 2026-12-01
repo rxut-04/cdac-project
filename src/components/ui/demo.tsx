@@ -18,7 +18,24 @@ import { MobileNav } from "@/components/ui/navbar";
 import { Signature } from "@/components/signature";
 import { ElevenLabsOrb } from "@/components/ui/elevenlabs-orb";
 import { FluidTyping } from "@/components/fluid-typing";
+import { LogoMarquee, type MarqueeLogo } from "@/components/dithercn/logo-marquee";
 import { cn } from "@/lib/utils";
+
+const svgLogo = (label: string) =>
+  `data:image/svg+xml;utf8,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="40" viewBox="0 0 160 40"><rect width="160" height="40" fill="none"/><circle cx="18" cy="20" r="8" fill="black"/><text x="34" y="26" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" font-weight="700" fill="black">${label}</text></svg>`
+  )}`;
+
+const MYGIT_ECOSYSTEM_LOGOS: readonly MarqueeLogo[] = [
+  { src: svgLogo("Python 3.11"), alt: "Python 3.11", ratio: 4 },
+  { src: svgLogo("Git Core"), alt: "Git Core", ratio: 4 },
+  { src: svgLogo("TypeScript"), alt: "TypeScript", ratio: 4 },
+  { src: svgLogo("React 19"), alt: "React 19", ratio: 4 },
+  { src: svgLogo("Spring Boot"), alt: "Spring Boot", ratio: 4 },
+  { src: svgLogo("PostgreSQL"), alt: "PostgreSQL", ratio: 4 },
+  { src: svgLogo("Docker"), alt: "Docker", ratio: 4 },
+  { src: svgLogo("Linux"), alt: "Linux", ratio: 4 },
+];
 
 const mygitComparisonData: ComparisonData = {
   column1Header: {
@@ -251,6 +268,22 @@ export default function DemoOne({
           onSignIn={handleSignIn}
           onSignUp={handleSignUp}
         />
+
+        {/* Ecosystem & Stack Logo Marquee */}
+        <section className="w-full max-w-6xl mx-auto flex flex-col items-center gap-5 [--dither-paper:var(--background)]">
+          <p className="text-xs sm:text-sm font-mono uppercase tracking-[0.16em] text-neutral-500 dark:text-neutral-400 text-center">
+            Built for modern engineering stacks &amp; byte-compatible Git workflows
+          </p>
+          <LogoMarquee
+            logos={MYGIT_ECOSYSTEM_LOGOS}
+            label="Supported ecosystems"
+            speed={32}
+            fade="dither"
+            direction="left"
+            effect="shimmer"
+            color="ink"
+          />
+        </section>
 
         {/* Windows / macOS / Linux CLI Download & Auto-Environment Installer */}
         <div id="install" className="w-full flex justify-center scroll-mt-24">

@@ -17,7 +17,7 @@ import { RepoEnvVarsPanel } from "@/components/ui/repo-env-vars-panel";
 import { BarsSpinner } from "@/components/bars-spinner";
 import { Badge } from "@/components/badge";
 import { ChromaticButton } from "@/components/chromatic-button";
-import { RichButton } from "@/components/rich-button";
+import { DitherButton } from "@/components/dithercn/dither-button";
 import { NumberTicker } from "@/components/ui/number-ticker";
 import { Hourglass } from "@/components/ui/hourglass";
 import {
@@ -183,7 +183,7 @@ function getInitialFilesForRepo(repoName: string, owner: string): RepoFile[] {
 
 \`\`\`bash
 # Clone this repository
-mygit clone https://mygit-backend-y27o.onrender.com/api/repos/${repoName}
+mygit clone https://32-237-77-19.sslip.io/api/repos/${repoName}
 cd ${repoName}
 
 # Inspect status
@@ -416,7 +416,7 @@ export function RepoFileExplorer({
   const [requestingAccess, setRequestingAccess] = useState(false);
   const [requestModalOpen, setRequestModalOpen] = useState(false);
   const [requestMessage, setRequestMessage] = useState("");
-  const backendOrigin = (api.defaults.baseURL || "https://mygit-backend-y27o.onrender.com/api").replace(/\/api\/?$/, "");
+  const backendOrigin = (api.defaults.baseURL || "https://32-237-77-19.sslip.io/api").replace(/\/api\/?$/, "");
 
   const handleRequestAccess = async () => {
     if (requestingAccess || accessRequested) return;
@@ -640,7 +640,7 @@ export function RepoFileExplorer({
     setDeploymentLogs([]);
     setTroubleshootMessages([]);
 
-    const baseUrl = (api.defaults.baseURL || "https://mygit-backend-y27o.onrender.com/api").replace(/\/+$/, "");
+    const baseUrl = (api.defaults.baseURL || "https://32-237-77-19.sslip.io/api").replace(/\/+$/, "");
     let streamedLogs: any[] = [];
     try {
       const es = new EventSource(`${baseUrl}/deployments/${dep.id}/logs/stream`);
@@ -1042,9 +1042,9 @@ export function RepoFileExplorer({
   const [copiedHttps, setCopiedHttps] = useState(false);
   const [copiedSha, setCopiedSha] = useState<string | null>(null);
 
-  const cloneCmd = `mygit clone https://mygit-backend-y27o.onrender.com/api/repos/${currentRepoName}`;
-  const httpsUrl = `https://mygit-backend-y27o.onrender.com/api/repos/${currentRepoName}`;
-  const downloadZipUrl = `https://mygit-backend-y27o.onrender.com/api/repos/${encodeURIComponent(currentRepoName)}/archive/zip?branch=${encodeURIComponent(currentBranch)}`;
+  const cloneCmd = `mygit clone https://32-237-77-19.sslip.io/api/repos/${currentRepoName}`;
+  const httpsUrl = `https://32-237-77-19.sslip.io/api/repos/${currentRepoName}`;
+  const downloadZipUrl = `https://32-237-77-19.sslip.io/api/repos/${encodeURIComponent(currentRepoName)}/archive/zip?branch=${encodeURIComponent(currentBranch)}`;
 
   // Fetch branches
   useEffect(() => {
@@ -1422,18 +1422,18 @@ export function RepoFileExplorer({
               const liveDep = deploymentsList.find((d) => d.status === "LIVE" && d.liveUrl);
               if (!liveDep?.liveUrl) return null;
               return (
-                <RichButton asChild size="sm" color="emerald" className="font-mono">
+                <DitherButton asChild size="sm" color="green" bloom="low" className="font-mono">
                   <a
                     href={`${backendOrigin}${liveDep.liveUrl}`}
                     target="_blank"
                     rel="noreferrer"
                     title="Open live mygit Pages site"
                   >
-                    <span className="size-1.5 rounded-full bg-emerald-300 animate-pulse" />
+                    <span className="size-1.5 rounded-full bg-emerald-200 animate-pulse" />
                     <span>Live Site</span>
                     <ExternalLink className="size-3" />
                   </a>
-                </RichButton>
+                </DitherButton>
               );
             })()}
             {!isOwner && (
@@ -1680,22 +1680,22 @@ export function RepoFileExplorer({
           </div>
 
           <div className="flex items-center gap-2 font-mono flex-wrap">
-            <RichButton type="button" size="sm" color="emerald" className="font-mono cursor-default">
+            <DitherButton type="button" size="sm" color="green" bloom="low" className="font-mono cursor-default">
               <Layers className="size-3" />
               <span>{files.length} files</span>
-            </RichButton>
-            <RichButton type="button" size="sm" color="sky" className="font-mono cursor-default">
+            </DitherButton>
+            <DitherButton type="button" size="sm" color="blue" fill="gradient" className="font-mono cursor-default">
               <GitCommit className="size-3" />
               <span>{commits.length} commits</span>
-            </RichButton>
-            <RichButton type="button" size="sm" color="purple" className="font-mono cursor-default">
+            </DitherButton>
+            <DitherButton type="button" size="sm" color="purple" fill="dotted" className="font-mono cursor-default">
               <GitPullRequest className="size-3" />
               <span>{pullRequests.length} PRs</span>
-            </RichButton>
-            <RichButton type="button" size="sm" color="amber" className="font-mono cursor-default">
+            </DitherButton>
+            <DitherButton type="button" size="sm" color="orange" fill="hatched" className="font-mono cursor-default">
               <AlertCircle className="size-3" />
               <span>{issues.length} Issues</span>
-            </RichButton>
+            </DitherButton>
           </div>
         </div>
 
@@ -2011,15 +2011,16 @@ export function RepoFileExplorer({
                       Read-only view
                     </span>
                   )}
-                  <RichButton
+                  <DitherButton
                     type="button"
                     size="sm"
-                    color={chatOpen ? "purple" : "default"}
+                    variant={chatOpen ? "filled" : "outline"}
+                    color={chatOpen ? "pink" : "blue"}
                     onClick={() => setChatOpen((v) => !v)}
                   >
                     <Sparkles className="size-3" />
                     <span>{chatOpen ? "Hide AI" : "Ask AI"}</span>
-                  </RichButton>
+                  </DitherButton>
                 </div>
               </div>
               {filesLoading ? (
@@ -3572,14 +3573,19 @@ export function RepoFileExplorer({
                   className="w-64 px-3 py-1.5 rounded-lg border border-border/50 bg-background text-foreground text-xs font-mono mt-2 focus:outline-none focus:ring-1 focus:ring-red-500"
                 />
               </div>
-              <button
+              <DitherButton
                 type="submit"
+                variant="outline"
+                color="red"
+                fill="hatched"
+                size="sm"
+                loading={transferring}
                 disabled={transferring || !transferTarget.trim()}
-                className="px-4 py-1.5 rounded-lg border border-red-500/40 text-red-500 hover:bg-red-500 hover:text-white text-xs font-medium transition-all self-start sm:self-end disabled:opacity-40 inline-flex items-center gap-1.5"
+                className="self-start sm:self-end text-xs"
               >
-                {transferring ? <Loader2 className="size-3 animate-spin" /> : <ArrowRightLeft className="size-3" />}
-                <span>Transfer Repository</span>
-              </button>
+                {transferring ? null : <ArrowRightLeft className="size-3" />}
+                <span>{transferring ? "Transferring" : "Transfer Repository"}</span>
+              </DitherButton>
             </form>
 
             {/* Delete this repository */}
@@ -3590,17 +3596,20 @@ export function RepoFileExplorer({
                   Once deleted, all repository data, files, branches, commits, PRs, and issues will be permanently wiped.
                 </p>
               </div>
-              <button
+              <DitherButton
                 type="button"
+                color="red"
+                fill="hatched"
+                size="sm"
                 onClick={() => {
                   setDeleteConfirmText("");
                   setDeleteModalOpen(true);
                 }}
-                className="px-4 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-medium transition-colors self-start sm:self-center inline-flex items-center gap-1.5 shrink-0"
+                className="self-start sm:self-center text-xs shrink-0"
               >
                 <Trash2 className="size-3.5" />
                 <span>Delete this repository</span>
-              </button>
+              </DitherButton>
             </div>
           </div>
 
@@ -3639,22 +3648,27 @@ export function RepoFileExplorer({
                 </div>
 
                 <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-border/30">
-                  <button
+                  <DitherButton
                     type="button"
+                    variant="outline"
+                    color="grey"
+                    size="sm"
                     onClick={() => setDeleteModalOpen(false)}
-                    className="px-4 py-2 rounded-lg border border-border/50 bg-foreground/5 hover:bg-foreground/10 text-foreground text-xs font-medium transition-colors"
                   >
                     Cancel
-                  </button>
-                  <button
+                  </DitherButton>
+                  <DitherButton
                     type="button"
+                    color="red"
+                    fill="hatched"
+                    size="sm"
+                    loading={deleting}
                     onClick={handleDeleteRepo}
                     disabled={deleting || deleteConfirmText.trim() !== `${ownerUsername}/${currentRepoName}`}
-                    className="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-500 disabled:opacity-40 disabled:hover:bg-red-600 text-white text-xs font-semibold transition-all inline-flex items-center gap-1.5"
                   >
-                    {deleting ? <Loader2 className="size-3.5 animate-spin" /> : <Trash2 className="size-3.5" />}
-                    <span>I understand, delete this repository</span>
-                  </button>
+                    {deleting ? null : <Trash2 className="size-3.5" />}
+                    <span>{deleting ? "Deleting" : "I understand, delete this repository"}</span>
+                  </DitherButton>
                 </div>
               </div>
             </div>
