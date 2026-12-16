@@ -288,7 +288,7 @@ export default function DemoOne({
 
       {/* Main Content: Hero + Comparison Section */}
       <main className="flex-1 flex flex-col items-center w-full space-y-16 sm:space-y-24 pb-12">
-        <div className="w-full h-[calc(100svh-72px)] min-h-[920px]">
+        <div className="w-full h-[calc(100svh-72px)] min-h-[780px]">
           <ColdEmailCrowdHero
             brand="mygit"
             theme={theme}
