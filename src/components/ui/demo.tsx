@@ -1,6 +1,7 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import FigmaBrandHero from "@/components/ui/figma-brand-hero";
+import EdgeBlurMarqueeHero, { type EdgeBlurMarqueeImage } from "@/components/ui/edge-blur-marquee-hero";
 import { FolderGit2, GitBranch, LogIn, UserPlus, X, Sun, Moon } from "lucide-react";
 import { LiquidButton } from "@/components/ui/liquid-glass-button";
 import { AntiMetalButton } from "@/components/ui/anti-metal-button";
@@ -35,6 +36,30 @@ const MYGIT_ECOSYSTEM_LOGOS: readonly MarqueeLogo[] = [
   { src: svgLogo("PostgreSQL"), alt: "PostgreSQL", ratio: 4 },
   { src: svgLogo("Docker"), alt: "Docker", ratio: 4 },
   { src: svgLogo("Linux"), alt: "Linux", ratio: 4 },
+];
+
+const HERO_MARQUEE_ROWS: EdgeBlurMarqueeImage[][] = [
+  [
+    { src: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=720&q=80", alt: "Source code on dark monitor" },
+    { src: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=720&q=80", alt: "Microchip hardware circuit" },
+    { src: "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=720&q=80", alt: "Server rack infrastructure" },
+    { src: "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=720&q=80", alt: "Matrix data stream" },
+    { src: "https://images.unsplash.com/photo-1629654297299-c8506221ca97?auto=format&fit=crop&w=720&q=80", alt: "Linux terminal workspace" },
+  ],
+  [
+    { src: "https://images.unsplash.com/photo-1461749280684-dccba630e2f6?auto=format&fit=crop&w=720&q=80", alt: "Software engineering code editor" },
+    { src: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=720&q=80", alt: "Cybersecurity network grid" },
+    { src: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=720&q=80", alt: "Abstract liquid 3D waves" },
+    { src: "https://images.unsplash.com/photo-1504639725590-34d0984388bd?auto=format&fit=crop&w=720&q=80", alt: "Developer debugging code" },
+    { src: "https://images.unsplash.com/photo-1531297484001-80022131f5a1?auto=format&fit=crop&w=720&q=80", alt: "Minimalist dark laptop setup" },
+  ],
+  [
+    { src: "https://images.unsplash.com/photo-1635070041078-e363dbe005cb?auto=format&fit=crop&w=720&q=80", alt: "Distributed node network" },
+    { src: "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=720&q=80", alt: "Clean programming desk" },
+    { src: "https://images.unsplash.com/photo-1607799279861-4dd421887fb3?auto=format&fit=crop&w=720&q=80", alt: "Backend API architecture" },
+    { src: "https://images.unsplash.com/photo-1542831371-29b0f74f9713?auto=format&fit=crop&w=720&q=80", alt: "HTML and TypeScript code" },
+    { src: "https://images.unsplash.com/photo-1614741118887-7a4ee193a5fa?auto=format&fit=crop&w=720&q=80", alt: "Dark developer workstation" },
+  ],
 ];
 
 const mygitComparisonData: ComparisonData = {
@@ -263,11 +288,45 @@ export default function DemoOne({
       </header>
 
       {/* Main Content: Hero + Comparison Section */}
-      <main className="flex-1 flex flex-col items-center w-full px-4 sm:px-8 py-6 sm:py-12 space-y-16 sm:space-y-24">
-        <FigmaBrandHero
-          onSignIn={handleSignIn}
-          onSignUp={handleSignUp}
-        />
+      <main className="flex-1 flex flex-col items-center w-full space-y-16 sm:space-y-24 pb-12">
+        <div className="w-full h-[calc(100svh-72px)] min-h-[620px]">
+          <EdgeBlurMarqueeHero
+            rowImages={HERO_MARQUEE_ROWS}
+            rows={3}
+            speed={32}
+            draggable
+            cardWidth={340}
+            cardHeight={240}
+            cardGap={24}
+            rowGap={24}
+            radius={20}
+            sharp={52}
+            curve={90}
+            depth={70}
+            blur={18}
+            stretch={140}
+            smear={55}
+            rainbow={75}
+            wobble={18}
+            backdrop
+            backdropShape="oval"
+            backdropWidth={62}
+            backdropHeight={76}
+            backdropOpacity={88}
+            backdropBlur={14}
+            contentWidth={960}
+            background="transparent"
+            backdropColor={theme === "dark" ? "#0a0a0c" : "#ffffff"}
+            headline="YOUR CODE DESERVES A WORLD-CLASS DISTRIBUTED GIT PLATFORM."
+          >
+            <FigmaBrandHero
+              onSignIn={handleSignIn}
+              onSignUp={handleSignUp}
+            />
+          </EdgeBlurMarqueeHero>
+        </div>
+
+        <div className="w-full flex flex-col items-center px-4 sm:px-8 space-y-16 sm:space-y-24">
 
         {/* Ecosystem & Stack Logo Marquee */}
         <section className="w-full max-w-6xl mx-auto flex flex-col items-center gap-5 [--dither-paper:var(--background)]">
@@ -311,6 +370,7 @@ export default function DemoOne({
             </FluidTyping>
           </div>
         </section>
+        </div>
       </main>
 
       {/* Modern Wordmark Footer */}

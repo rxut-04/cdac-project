@@ -407,3 +407,249 @@ export const dashboardApi = {
     return res.data;
   },
 };
+
+export interface AiReviewCommentItem {
+  id: number;
+  reviewId: number;
+  filePath: string;
+  lineNumber: number;
+  severity: "critical" | "warning" | "suggestion" | string;
+  category: string;
+  title: string;
+  body: string;
+  originalSnippet?: string;
+  suggestedCode?: string;
+  status: "OPEN" | "RESOLVED" | "DISMISSED" | "APPLIED" | string;
+  replyText?: string;
+  createdAt: string;
+}
+
+export interface AiReviewItem {
+  id: number;
+  pullRequestId: number;
+  repositoryId: number;
+  qualityScore: number;
+  summary: string;
+  risks: string;
+  modelUsed: string;
+  tokensUsed: number;
+  strictness: string;
+  triggeredBy: string;
+  createdAt: string;
+  comments: AiReviewCommentItem[];
+}
+
+export interface AiRepoSettingsItem {
+  repositoryId: number;
+  enabled: boolean;
+  autoReviewOnPr: boolean;
+  strictness: "relaxed" | "balanced" | "strict" | string;
+  ignoredPaths: string;
+}
+
+export const aiReviewApi = {
+  listPrReviews: async (owner: string, repoName: string, prNumber: number): Promise<AiReviewItem[]> => {
+    const res = await api.get<AiReviewItem[]>(
+      `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/pulls/${prNumber}/ai-reviews`
+    );
+    return res.data;
+  },
+
+  triggerReview: async (owner: string, repoName: string, prNumber: number): Promise<AiReviewItem> => {
+    const res = await api.post<AiReviewItem>(
+      `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/pulls/${prNumber}/ai-reviews`
+    );
+    return res.data;
+  },
+
+  updateCommentStatus: async (
+    commentId: number,
+    payload: { status?: string; replyText?: string }
+  ): Promise<AiReviewCommentItem> => {
+    const res = await api.post<AiReviewCommentItem>(`/ai-reviews/comments/${commentId}/status`, payload);
+    return res.data;
+  },
+
+  applySuggestion: async (
+    commentId: number
+  ): Promise<{ status: string; commitSha: string; filePath: string }> => {
+    const res = await api.post(`/ai-reviews/comments/${commentId}/apply`);
+    return res.data;
+  },
+
+  getSettings: async (owner: string, repoName: string): Promise<AiRepoSettingsItem> => {
+    const res = await api.get<AiRepoSettingsItem>(
+      `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/ai-settings`
+    );
+    return res.data;
+  },
+
+  updateSettings: async (
+    owner: string,
+    repoName: string,
+    data: Partial<AiRepoSettingsItem>
+  ): Promise<AiRepoSettingsItem> => {
+    const res = await api.put<AiRepoSettingsItem>(
+      `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/ai-settings`,
+      data
+    );
+    return res.data;
+  },
+
+  getRecentReviews: async (): Promise<{
+    reviews: AiReviewItem[];
+    totalReviews: number;
+    totalTokensUsed: number;
+  }> => {
+    const res = await api.get("/ai-reviews/recent");
+    return res.data;
+  },
+};
+
+export interface WhiteboardItem {
+  id: number;
+  title: string;
+  sceneJson?: string;
+  favorite: boolean;
+  shareToken: string;
+  sharePermission: "NONE" | "VIEW" | "EDIT";
+  ownerUsername: string;
+  repositoryId: number | null;
+  repositoryName: string | null;
+  pullRequestId: number | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface WhiteboardVersionItem {
+  id: number;
+  whiteboardId: number;
+  sceneJson: string;
+  savedByUsername: string;
+  label: string;
+  createdAt: string;
+}
+
+export const whiteboardApi = {
+  list: async (): Promise<WhiteboardItem[]> => {
+    const res = await api.get("/whiteboards");
+    return res.data;
+  },
+  listForRepo: async (owner: string, repoName: string): Promise<WhiteboardItem[]> => {
+    const res = await api.get(`/whiteboards/repo/${owner}/${repoName}`);
+    return res.data;
+  },
+  listForPr: async (prId: number): Promise<WhiteboardItem[]> => {
+    const res = await api.get(`/whiteboards/pr/${prId}`);
+    return res.data;
+  },
+  create: async (payload: {
+    title?: string;
+    sceneJson?: string;
+    repositoryId?: number | null;
+    pullRequestId?: number | null;
+  }): Promise<WhiteboardItem> => {
+    const res = await api.post("/whiteboards", payload);
+    return res.data;
+  },
+  getById: async (id: number): Promise<WhiteboardItem> => {
+    const res = await api.get(`/whiteboards/${id}`);
+    return res.data;
+  },
+  getByShareToken: async (token: string): Promise<WhiteboardItem> => {
+    const res = await api.get(`/whiteboards/share/${token}`);
+    return res.data;
+  },
+  update: async (
+    id: number,
+    payload: {
+      title?: string;
+      sceneJson?: string;
+      favorite?: boolean;
+      sharePermission?: "NONE" | "VIEW" | "EDIT";
+      repositoryId?: number | null;
+      pullRequestId?: number | null;
+      saveVersion?: boolean;
+      versionLabel?: string;
+    },
+  ): Promise<WhiteboardItem> => {
+    const res = await api.put(`/whiteboards/${id}`, payload);
+    return res.data;
+  },
+  duplicate: async (id: number): Promise<WhiteboardItem> => {
+    const res = await api.post(`/whiteboards/${id}/duplicate`);
+    return res.data;
+  },
+  remove: async (id: number): Promise<{ deleted: boolean }> => {
+    const res = await api.delete(`/whiteboards/${id}`);
+    return res.data;
+  },
+  listVersions: async (id: number): Promise<WhiteboardVersionItem[]> => {
+    const res = await api.get(`/whiteboards/${id}/versions`);
+    return res.data;
+  },
+  restoreVersion: async (id: number, versionId: number): Promise<WhiteboardItem> => {
+    const res = await api.post(`/whiteboards/${id}/versions/${versionId}/restore`);
+    return res.data;
+  },
+};
+
+export interface MeetingRoomItem {
+  id: number;
+  roomCode: string;
+  title: string;
+  hostUsername: string;
+  repositoryId: number | null;
+  repositoryName: string | null;
+  waitingRoomEnabled: boolean;
+  locked: boolean;
+  status: "ACTIVE" | "ENDED";
+  startedAt: string;
+  endedAt: string | null;
+  durationSeconds: number;
+  participants: string[];
+}
+
+export const meetingApi = {
+  list: async (): Promise<MeetingRoomItem[]> => {
+    const res = await api.get("/meetings");
+    return res.data;
+  },
+  listForRepo: async (owner: string, repoName: string): Promise<MeetingRoomItem[]> => {
+    const res = await api.get(`/meetings/repo/${owner}/${repoName}`);
+    return res.data;
+  },
+  create: async (payload: {
+    title?: string;
+    repositoryId?: number | null;
+    repositoryName?: string | null;
+    waitingRoomEnabled?: boolean;
+  }): Promise<MeetingRoomItem> => {
+    const res = await api.post("/meetings", payload);
+    return res.data;
+  },
+  getByCode: async (roomCode: string): Promise<MeetingRoomItem> => {
+    const res = await api.get(`/meetings/${encodeURIComponent(roomCode)}`);
+    return res.data;
+  },
+  toggleLock: async (roomCode: string, locked?: boolean): Promise<MeetingRoomItem> => {
+    const res = await api.post(`/meetings/${encodeURIComponent(roomCode)}/lock`, locked === undefined ? {} : { locked });
+    return res.data;
+  },
+  toggleWaitingRoom: async (roomCode: string, enabled?: boolean): Promise<MeetingRoomItem> => {
+    const res = await api.post(`/meetings/${encodeURIComponent(roomCode)}/waiting-room`, enabled === undefined ? {} : { enabled });
+    return res.data;
+  },
+  end: async (roomCode: string): Promise<MeetingRoomItem> => {
+    const res = await api.post(`/meetings/${encodeURIComponent(roomCode)}/end`);
+    return res.data;
+  },
+  recordParticipant: async (roomCode: string, username: string): Promise<MeetingRoomItem> => {
+    const res = await api.post(`/meetings/${encodeURIComponent(roomCode)}/record-participant`, { username });
+    return res.data;
+  },
+  remove: async (roomCode: string): Promise<{ deleted: boolean }> => {
+    const res = await api.delete(`/meetings/${encodeURIComponent(roomCode)}`);
+    return res.data;
+  },
+};

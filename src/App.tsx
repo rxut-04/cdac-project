@@ -1,16 +1,51 @@
-import { useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 import { AuthenticateWithRedirectCallback, useUser, useClerk, useSession } from "@clerk/react";
 import DemoOne from "@/components/ui/demo";
-import { SmokeLogin } from "@/components/ui/smoke-login";
-import { DashboardPage } from "@/components/ui/dashboard-page";
-import { PublicRepoView } from "@/components/ui/public-repo-view";
-import { DocumentationPage } from "@/components/ui/documentation-page";
 import { CommandPalette } from "@/components/ui/command-palette";
 import { VoiceAgentProvider } from "@/context/VoiceAgentContext";
 import { BarsSpinner } from "@/components/bars-spinner";
 import { api, authApi } from "@/lib/api";
 
-type Page = "home" | "login" | "signup" | "dashboard" | "repo" | "docs";
+const SmokeLogin = lazy(() =>
+  import("@/components/ui/smoke-login").then((m) => ({ default: m.SmokeLogin }))
+);
+const DashboardPage = lazy(() =>
+  import("@/components/ui/dashboard-page").then((m) => ({ default: m.DashboardPage }))
+);
+const PublicRepoView = lazy(() =>
+  import("@/components/ui/public-repo-view").then((m) => ({ default: m.PublicRepoView }))
+);
+const DocumentationPage = lazy(() =>
+  import("@/components/ui/documentation-page").then((m) => ({ default: m.DocumentationPage }))
+);
+const SharedWhiteboardView = lazy(() =>
+  import("@/components/ui/shared-whiteboard-view").then((m) => ({ default: m.SharedWhiteboardView }))
+);
+const SharedMeetingView = lazy(() =>
+  import("@/components/ui/shared-meeting-view").then((m) => ({ default: m.SharedMeetingView }))
+);
+
+type Page = "home" | "login" | "signup" | "dashboard" | "repo" | "docs" | "whiteboard" | "meeting";
+
+function parseWhiteboardToken(): string | null {
+  if (typeof window === "undefined") return null;
+  const hash = window.location.hash.replace(/^#/, "");
+  if (hash.toLowerCase().startsWith("whiteboard/")) {
+    const token = hash.slice(11).trim();
+    return token ? decodeURIComponent(token) : null;
+  }
+  return null;
+}
+
+function parseMeetingCode(): string | null {
+  if (typeof window === "undefined") return null;
+  const hash = window.location.hash.replace(/^#/, "");
+  if (hash.toLowerCase().startsWith("meeting/")) {
+    const code = hash.slice(8).trim();
+    return code ? decodeURIComponent(code) : null;
+  }
+  return null;
+}
 
 function parseRepoRoute(): { owner: string; repoName: string } | null {
   if (typeof window === "undefined") return null;
@@ -45,9 +80,17 @@ function AppContent() {
   const [repoTarget, setRepoTarget] = useState<{ owner: string; repoName: string } | null>(() =>
     parseRepoRoute()
   );
+  const [whiteboardToken, setWhiteboardToken] = useState<string | null>(() =>
+    parseWhiteboardToken()
+  );
+  const [meetingCode, setMeetingCode] = useState<string | null>(() =>
+    parseMeetingCode()
+  );
 
   const [page, setPage] = useState<Page>(() => {
     if (typeof window !== "undefined") {
+      if (parseMeetingCode()) return "meeting";
+      if (parseWhiteboardToken()) return "whiteboard";
       if (parseRepoRoute()) return "repo";
       const hash = window.location.hash.replace("#", "").toLowerCase();
       if (hash === "login") return "login";
@@ -67,6 +110,23 @@ function AppContent() {
 
   useEffect(() => {
     const handleHashChange = () => {
+      const mCode = parseMeetingCode();
+      if (mCode) {
+        setMeetingCode(mCode);
+        setWhiteboardToken(null);
+        setRepoTarget(null);
+        setPage("meeting");
+        return;
+      }
+      setMeetingCode(null);
+      const wbToken = parseWhiteboardToken();
+      if (wbToken) {
+        setWhiteboardToken(wbToken);
+        setRepoTarget(null);
+        setPage("whiteboard");
+        return;
+      }
+      setWhiteboardToken(null);
       const parsed = parseRepoRoute();
       if (parsed) {
         setRepoTarget(parsed);
@@ -234,6 +294,24 @@ function AppContent() {
     );
   }
 
+  if (page === "meeting" && meetingCode) {
+    return (
+      <SharedMeetingView
+        roomCode={meetingCode}
+        onBackHome={() => navigate("home")}
+      />
+    );
+  }
+
+  if (page === "whiteboard" && whiteboardToken) {
+    return (
+      <SharedWhiteboardView
+        shareToken={whiteboardToken}
+        onBackHome={() => navigate("home")}
+      />
+    );
+  }
+
   if (page === "login") {
     return (
       <SmokeLogin
@@ -299,7 +377,15 @@ export default function App() {
           window.location.hash = "dashboard";
         }}
       />
-      <AppContent />
+      <Suspense
+        fallback={
+          <div className="min-h-screen w-full flex items-center justify-center bg-background text-foreground">
+            <BarsSpinner size={24} />
+          </div>
+        }
+      >
+        <AppContent />
+      </Suspense>
     </VoiceAgentProvider>
   );
 }

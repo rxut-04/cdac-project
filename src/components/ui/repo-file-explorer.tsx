@@ -18,6 +18,9 @@ import { BarsSpinner } from "@/components/bars-spinner";
 import { Badge } from "@/components/badge";
 import { ChromaticButton } from "@/components/chromatic-button";
 import { DitherButton } from "@/components/dithercn/dither-button";
+import { AiReviewPanel, AiRepoSettingsCard } from "@/components/ui/ai-review-panel";
+import { PrWhiteboardPanel } from "@/components/ui/pr-whiteboard-panel";
+import { RepoMeetingsPanel } from "@/components/ui/repo-meetings-panel";
 import { NumberTicker } from "@/components/ui/number-ticker";
 import { Hourglass } from "@/components/ui/hourglass";
 import {
@@ -547,7 +550,7 @@ export function RepoFileExplorer({
   const [savingFile, setSavingFile] = useState(false);
 
   // Navigation Tabs: "code" | "commits" | "pulls" | "issues" | "deployments" | "graph" | "settings"
-  const [activeTab, setActiveTab] = useState<"code" | "commits" | "pulls" | "issues" | "deployments" | "graph" | "settings">("code");
+  const [activeTab, setActiveTab] = useState<"code" | "commits" | "pulls" | "issues" | "deployments" | "graph" | "meetings" | "settings">("code");
 
   // Deployments & AI Troubleshooter State
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -1878,6 +1881,24 @@ export function RepoFileExplorer({
               <span>Graph</span>
             </button>
 
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab("meetings");
+                setSelectedCommitSha(null);
+                setSelectedPrNumber(null);
+                setSelectedIssueNumber(null);
+              }}
+              className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-md text-xs font-medium transition-all ${
+                activeTab === "meetings"
+                  ? "bg-foreground/15 text-foreground shadow-xs font-semibold"
+                  : "text-foreground/60 hover:text-foreground"
+              }`}
+            >
+              <Play className="size-3.5 text-emerald-400" />
+              <span>Meetings</span>
+            </button>
+
             {/* 7th Tab: Settings (Owner only) */}
             {isOwner && (
               <button
@@ -2472,6 +2493,27 @@ export function RepoFileExplorer({
                   <span className="text-rose-400 font-semibold">-{prDetail.totalDeletions || 0}</span>
                 </div>
               </div>
+
+              {/* AI Code Reviewer */}
+              <AiReviewPanel
+                ownerUsername={ownerUsername}
+                repoName={currentRepoName}
+                prNumber={prDetail.prNumber}
+                canEdit={isOwner}
+                onSuggestionApplied={() => {
+                  loadPrDetail(prDetail.prNumber);
+                  fetchFiles(currentBranch);
+                }}
+              />
+
+              {/* PR Whiteboards */}
+              <PrWhiteboardPanel
+                repositoryId={prDetail.repositoryId}
+                pullRequestId={prDetail.id}
+                prNumber={prDetail.prNumber}
+                currentUsername={currentUsername || ownerUsername}
+                canEdit={isOwner}
+              />
 
               {/* Discussion & Review Comments */}
               <div className="rounded-xl border border-border/50 bg-foreground/5 p-5 space-y-4">
@@ -3448,6 +3490,16 @@ export function RepoFileExplorer({
         />
       )}
 
+      {/* MEETINGS TAB */}
+      {activeTab === "meetings" && (
+        <RepoMeetingsPanel
+          ownerUsername={ownerUsername}
+          repoName={currentRepoName}
+          currentUsername={currentUsername || ownerUsername}
+          canStart={Boolean(currentUsername)}
+        />
+      )}
+
       {/* TAB 7: REPOSITORY SETTINGS & DANGER ZONE */}
       {activeTab === "settings" && (
         <div className="space-y-8 animate-in fade-in duration-150">
@@ -3550,6 +3602,9 @@ export function RepoFileExplorer({
               </button>
             </div>
           </div>
+
+          {/* AI Code Reviewer Settings */}
+          <AiRepoSettingsCard ownerUsername={ownerUsername} repoName={currentRepoName} />
 
           {/* Section 3: Danger Zone */}
           <div className="rounded-xl border border-red-500/40 bg-red-500/5 p-5 space-y-6">

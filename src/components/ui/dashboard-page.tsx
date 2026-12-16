@@ -10,6 +10,8 @@ import { DitherButton } from "@/components/dithercn/dither-button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar-1";
 import { Button } from "@/components/ui/button";
 import { DashboardReviewsTab } from "@/components/ui/dashboard-reviews-tab";
+import { DashboardWhiteboardsTab } from "@/components/ui/dashboard-whiteboards-tab";
+import { DashboardMeetingsTab } from "@/components/ui/dashboard-meetings-tab";
 import { DashboardCommandPalette } from "@/components/ui/dashboard-command-palette";
 import { Commit3DTimelineTab } from "@/components/ui/commit-3d-timeline-tab";
 import { LeaderboardTab } from "@/components/ui/leaderboard-tab";
@@ -2408,6 +2410,14 @@ export function DashboardPage({
         );
       }
 
+      case "/whiteboards": {
+        return <DashboardWhiteboardsTab currentUsername={username} />;
+      }
+
+      case "/meetings": {
+        return <DashboardMeetingsTab currentUsername={username} repos={repos} />;
+      }
+
       case "/leaderboard": {
         return <LeaderboardTab currentUsername={username} />;
       }
@@ -4008,6 +4018,26 @@ export function DashboardPage({
                   onClick={(e) => {
                     e.preventDefault();
                     navigateTab("/pulls");
+                  }}
+                />
+                <Sidebar001Item
+                  href="/whiteboards"
+                  label="Whiteboards"
+                  isActive={active === "/whiteboards"}
+                  isNew={true}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateTab("/whiteboards");
+                  }}
+                />
+                <Sidebar001Item
+                  href="/meetings"
+                  label="Video Meetings"
+                  isActive={active === "/meetings"}
+                  isNew={true}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateTab("/meetings");
                   }}
                 />
                 <Sidebar001Item

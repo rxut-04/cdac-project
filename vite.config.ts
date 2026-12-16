@@ -19,4 +19,19 @@ export default defineConfig({
       '/api': 'http://localhost:8000',
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules')) {
+            if (id.includes('shiki') || id.includes('@shikijs')) return 'vendor-shiki';
+            if (id.includes('@clerk')) return 'vendor-clerk';
+            if (id.includes('framer-motion') || id.includes('motion')) return 'vendor-motion';
+            if (id.includes('lucide-react')) return 'vendor-icons';
+            if (id.includes('react-dom') || id.includes('/react/')) return 'vendor-react';
+          }
+        },
+      },
+    },
+  },
 });
