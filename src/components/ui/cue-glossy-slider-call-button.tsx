@@ -19,7 +19,9 @@ export default function BookCallButton({
       <style>{`
         .cue-signup-btn {
           position: relative;
-          width: 184px;
+          width: 100%;
+          max-width: 184px;
+          min-width: 0;
           height: 46px;
           background: #101010;
           border: 1.5px solid #333333;
@@ -101,6 +103,11 @@ export default function BookCallButton({
         .cue-signup-btn:hover .text {
           opacity: 0;
           transform: translateX(-12px);
+        }
+
+        @media (max-width: 640px) {
+          .cue-signup-btn .slider { width: 42px; }
+          .cue-signup-btn .text { left: 56px; font-size: 13px; }
         }
 
         @media (prefers-reduced-motion: reduce) {

@@ -108,7 +108,7 @@ const CSS = `
 .rch .ph.lit::after{transform:none;opacity:.35}
 @keyframes rch-mark{0%{transform:scaleX(0);opacity:.7}28%{transform:scaleX(1);opacity:.7}76%{transform:scaleX(1);opacity:.7}100%{transform:scaleX(1);opacity:0}}
 .rch .lead{max-width:680px;margin:12px auto 0;font-size:clamp(13.5px,1.3vw,15.5px);line-height:1.55;color:var(--muted)}
-.rch .ctas{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:16px}
+.rch .ctas{display:flex;flex-wrap:nowrap;justify-content:center;gap:10px;margin-top:16px}
 .rch .beacon{position:absolute;z-index:5;left:50%;top:505px;width:52px;height:52px;margin-left:-26px}
 .rch .btile{width:100%;height:100%;border-radius:10px;background:#c8ff29;border:1px solid rgba(0,0,0,.18);display:grid;place-items:center;box-shadow:0 8px 24px -10px rgba(184,255,60,.45)}
 .rch .btile img{width:24px;height:24px;display:block;filter:brightness(0)}
@@ -775,15 +775,19 @@ export function ColdEmailCrowdHero({
         </div>
 
         {/* Action Buttons */}
-        <div className="ctas mx-auto w-full max-w-[380px] sm:max-w-md flex flex-row items-center justify-center gap-3">
-          <GlossySliderButton label="Sign Up" onClick={onSignUp} />
+        <div className="ctas mx-auto w-full max-w-[360px] sm:max-w-md flex flex-row flex-nowrap items-center justify-center gap-2.5 sm:gap-3">
+          <GlossySliderButton
+            label="Sign Up"
+            onClick={onSignUp}
+            className="flex-1 min-w-0 max-w-[184px] sm:flex-none sm:w-[184px]"
+          />
 
           <button
             type="button"
             onClick={onSignIn}
-            className="w-40 sm:w-44 h-[46px] rounded-full border border-zinc-300 dark:border-zinc-800 bg-transparent hover:bg-zinc-100 dark:hover:bg-zinc-900 text-zinc-900 dark:text-zinc-100 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            className="flex-1 min-w-0 max-w-[184px] sm:flex-none sm:w-44 h-[46px] rounded-full border border-zinc-300 dark:border-zinc-800 bg-transparent hover:bg-zinc-100 dark:hover:bg-zinc-900 text-zinc-900 dark:text-zinc-100 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 sm:gap-2 transition-colors cursor-pointer whitespace-nowrap"
           >
-            <LogIn className="w-3.5 sm:w-4 h-3.5 sm:h-4" />
+            <LogIn className="w-3.5 sm:w-4 h-3.5 sm:h-4 shrink-0" />
             <span>Sign In</span>
           </button>
         </div>
