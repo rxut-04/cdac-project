@@ -20,9 +20,9 @@ export default function BookCallButton({
         .cue-signup-btn {
           position: relative;
           width: 100%;
-          max-width: 184px;
+          max-width: 148px;
           min-width: 0;
-          height: 46px;
+          height: 38px;
           background: #101010;
           border: 1.5px solid #333333;
           border-radius: 999px;
@@ -30,9 +30,9 @@ export default function BookCallButton({
           display: flex;
           align-items: center;
           box-shadow:
-            inset 0 3px 6px rgba(0, 0, 0, 0.8),
+            inset 0 2px 5px rgba(0, 0, 0, 0.8),
             inset 0 1px 1px rgba(255, 255, 255, 0.14),
-            0 10px 24px rgba(0, 0, 0, 0.28);
+            0 8px 18px rgba(0, 0, 0, 0.25);
           overflow: hidden;
           -webkit-tap-highlight-color: transparent;
           font-family: Geist, Inter, sans-serif;
@@ -41,10 +41,10 @@ export default function BookCallButton({
 
         .cue-signup-btn .slider {
           position: absolute;
-          left: 4px;
-          top: 4px;
-          bottom: 4px;
-          width: 52px;
+          left: 3px;
+          top: 3px;
+          bottom: 3px;
+          width: 40px;
           background: linear-gradient(180deg, #c8ff29, #84cc16);
           border-radius: 999px;
           transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
@@ -58,13 +58,13 @@ export default function BookCallButton({
             0 3px 10px rgba(0, 0, 0, 0.3);
         }
         .cue-signup-btn:hover .slider {
-          width: calc(100% - 8px);
+          width: calc(100% - 6px);
         }
 
         .cue-signup-btn .icon-arrow {
           position: absolute;
-          width: 20px;
-          height: 20px;
+          width: 16px;
+          height: 16px;
           color: #111;
           opacity: 1;
           transform: translateX(0);
@@ -72,16 +72,16 @@ export default function BookCallButton({
         }
         .cue-signup-btn:hover .icon-arrow {
           opacity: 0;
-          transform: translateX(28px);
+          transform: translateX(24px);
         }
 
         .cue-signup-btn .icon-action {
           position: absolute;
-          width: 18px;
-          height: 18px;
+          width: 15px;
+          height: 15px;
           color: #111;
           opacity: 0;
-          transform: translateX(-28px) scale(0.75);
+          transform: translateX(-24px) scale(0.75);
           transition: opacity 0.4s ease 0.08s, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
         }
         .cue-signup-btn:hover .icon-action {
@@ -91,9 +91,9 @@ export default function BookCallButton({
 
         .cue-signup-btn .text {
           position: absolute;
-          left: 72px;
+          left: 54px;
           color: #ffffff;
-          font-size: 14px;
+          font-size: 12.5px;
           font-weight: 600;
           letter-spacing: -0.01em;
           transition: opacity 0.3s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
@@ -102,12 +102,12 @@ export default function BookCallButton({
         }
         .cue-signup-btn:hover .text {
           opacity: 0;
-          transform: translateX(-12px);
+          transform: translateX(-10px);
         }
 
         @media (max-width: 640px) {
-          .cue-signup-btn .slider { width: 42px; }
-          .cue-signup-btn .text { left: 56px; font-size: 13px; }
+          .cue-signup-btn .slider { width: 34px; }
+          .cue-signup-btn .text { left: 46px; font-size: 12px; }
         }
 
         @media (prefers-reduced-motion: reduce) {

@@ -99,7 +99,7 @@ const CSS = `
 .rch .hero{position:absolute;z-index:6;left:0;right:0;top:44px;text-align:center;padding:0 20px}
 .rch .kick{display:inline-flex;align-items:center;gap:8px;padding:4px 10px;border:1px solid rgba(128,128,128,.22);border-radius:6px;background:var(--panel);font:500 11px/1.2 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
 .rch .kick i{width:5px;height:5px;border-radius:50%;background:var(--route)}
-.rch h1{margin:10px auto 0;max-width:780px;font-family:Geist,Inter,ui-sans-serif,system-ui,sans-serif;font-size:clamp(20px,2.8vw,36px);line-height:1.12;letter-spacing:-0.035em;font-weight:600}
+.rch h1{margin:10px auto 0;max-width:880px;font-family:Geist,Inter,ui-sans-serif,system-ui,sans-serif;font-size:clamp(26px,3.6vw,46px);line-height:1.08;letter-spacing:-0.035em;font-weight:600}
 .rch h1 .w{display:inline-block}
 .rch h1 em{font-style:normal;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px;text-decoration-color:#c8ff29}
 .rch .ph{position:relative;white-space:nowrap}
@@ -107,20 +107,20 @@ const CSS = `
 .rch .ph.hit::after{animation:rch-mark 1.6s cubic-bezier(.5,0,.2,1)}
 .rch .ph.lit::after{transform:none;opacity:.35}
 @keyframes rch-mark{0%{transform:scaleX(0);opacity:.7}28%{transform:scaleX(1);opacity:.7}76%{transform:scaleX(1);opacity:.7}100%{transform:scaleX(1);opacity:0}}
-.rch .lead{max-width:560px;margin:8px auto 0;font-size:clamp(11px,1vw,12.5px);line-height:1.5;color:var(--muted)}
+.rch .lead{max-width:640px;margin:10px auto 0;font-size:clamp(13px,1.25vw,15px);line-height:1.5;color:var(--muted)}
 .rch .ctas{display:flex;flex-wrap:nowrap;justify-content:center;gap:10px;margin-top:14px}
-.rch .beacon{position:absolute;z-index:5;left:50%;top:375px;width:52px;height:52px;margin-left:-26px}
+.rch .beacon{position:absolute;z-index:5;left:50%;top:410px;width:52px;height:52px;margin-left:-26px}
 .rch .btile{width:100%;height:100%;border-radius:10px;background:#c8ff29;border:1px solid rgba(0,0,0,.18);display:grid;place-items:center;box-shadow:0 8px 24px -10px rgba(184,255,60,.45)}
 .rch .btile img{width:24px;height:24px;display:block;filter:brightness(0)}
 .rch.rch-dark .btile{background:#b8ff3c;border:1px solid rgba(255,255,255,.2)}
 .rch.rch-dark .btile img{filter:brightness(0)}
-.rch .compose{position:absolute;z-index:5;left:50%;top:438px;pointer-events:none}
+.rch .compose{position:absolute;z-index:5;left:50%;top:474px;pointer-events:none}
 .rch .cen{position:absolute;left:0;top:0;transform:translateX(-50%);width:max-content}
 .rch .cbox{display:flex;align-items:center;gap:8px;height:28px;padding:0 11px 0 5px;border-radius:6px;background:var(--panel);border:1px solid rgba(128,128,128,.28);font-size:12px;color:var(--ink);white-space:nowrap;transform:scale(0);transform-origin:50% 0}
 .rch .cbox .lab{height:18px;padding:0 7px;border-radius:4px;background:var(--tint);color:var(--ink2);font:500 10.5px/18px "JetBrains Mono",ui-monospace,monospace}
 .rch .caret{width:1.5px;height:13px;margin-left:-4px;background:var(--route);animation:rch-blink 1s steps(1) infinite}
 @keyframes rch-blink{50%{opacity:0}}
-.rch .crowd{position:absolute;z-index:2;left:0;right:0;top:475px;bottom:0;pointer-events:none}
+.rch .crowd{position:absolute;z-index:2;left:0;right:0;top:510px;bottom:0;pointer-events:none}
 .rch .pw{position:absolute;left:0}
 .rch .pe{width:100%;height:100%;will-change:transform;transform-origin:50% 88%}
 .rch .hp{position:relative;width:100%;height:100%}
@@ -139,7 +139,7 @@ const CSS = `
 .rch .tg.route{color:#5e8000;background:rgba(200,255,41,.28)}
 .rch.rch-dark .tg.route{color:#c8ff29;background:rgba(184,255,60,.16)}
 .rch .tg.plain{color:var(--ink2);background:rgba(128,128,128,.14)}
-@media (max-width:640px){.rch .beacon{top:410px}.rch .compose{top:474px}.rch .crowd{top:510px}}
+@media (max-width:640px){.rch .beacon{top:445px}.rch .compose{top:508px}.rch .crowd{top:545px}}
 @media (prefers-reduced-motion:reduce){.rch *{animation:none!important;transition:none!important}}
 `;
 
@@ -775,19 +775,19 @@ export function ColdEmailCrowdHero({
         </div>
 
         {/* Action Buttons */}
-        <div className="ctas mx-auto w-full max-w-[360px] sm:max-w-md flex flex-row flex-nowrap items-center justify-center gap-2.5 sm:gap-3">
+        <div className="ctas mx-auto w-full max-w-[320px] sm:max-w-sm flex flex-row flex-nowrap items-center justify-center gap-2.5 sm:gap-3">
           <GlossySliderButton
             label="Sign Up"
             onClick={onSignUp}
-            className="flex-1 min-w-0 max-w-[184px] sm:flex-none sm:w-[184px]"
+            className="flex-1 min-w-0 max-w-[148px] sm:flex-none sm:w-[148px]"
           />
 
           <button
             type="button"
             onClick={onSignIn}
-            className="flex-1 min-w-0 max-w-[184px] sm:flex-none sm:w-44 h-[46px] rounded-full border border-zinc-300 dark:border-zinc-800 bg-transparent hover:bg-zinc-100 dark:hover:bg-zinc-900 text-zinc-900 dark:text-zinc-100 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 sm:gap-2 transition-colors cursor-pointer whitespace-nowrap"
+            className="flex-1 min-w-0 max-w-[148px] sm:flex-none sm:w-[148px] h-[38px] rounded-full border border-zinc-300 dark:border-zinc-800 bg-transparent hover:bg-zinc-100 dark:hover:bg-zinc-900 text-zinc-900 dark:text-zinc-100 text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
           >
-            <LogIn className="w-3.5 sm:w-4 h-3.5 sm:h-4 shrink-0" />
+            <LogIn className="w-3.5 h-3.5 shrink-0" />
             <span>Sign In</span>
           </button>
         </div>
