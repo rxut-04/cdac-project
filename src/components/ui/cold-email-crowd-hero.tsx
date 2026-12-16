@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState } from "react";
 import { animate, stagger } from "motion";
 import { Check, Command, Copy, LogIn, Terminal } from "lucide-react";
+import GlossySliderButton from "@/components/ui/cue-glossy-slider-call-button";
 
 /* Open Peeps (CC0) crowd served from public bucket */
 const ASSET = (id: string) =>
@@ -777,20 +778,14 @@ export function ColdEmailCrowdHero({
           </div>
         </div>
 
-        {/* Sharp Monochrome Action Buttons */}
-        <div className="ctas mx-auto w-full max-w-[340px] sm:max-w-md flex flex-row items-center justify-center gap-3">
-          <button
-            type="button"
-            onClick={onSignUp}
-            className="w-1/2 sm:w-44 h-10 rounded-lg bg-[#c8ff29] hover:bg-[#b8ff3c] text-zinc-950 text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
-          >
-            Sign Up
-          </button>
+        {/* Action Buttons */}
+        <div className="ctas mx-auto w-full max-w-[380px] sm:max-w-md flex flex-row items-center justify-center gap-3">
+          <GlossySliderButton label="Sign Up" onClick={onSignUp} />
 
           <button
             type="button"
             onClick={onSignIn}
-            className="w-1/2 sm:w-44 h-10 rounded-lg border border-zinc-300 dark:border-zinc-800 bg-transparent hover:bg-zinc-100 dark:hover:bg-zinc-900 text-zinc-900 dark:text-zinc-100 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            className="w-40 sm:w-44 h-[46px] rounded-full border border-zinc-300 dark:border-zinc-800 bg-transparent hover:bg-zinc-100 dark:hover:bg-zinc-900 text-zinc-900 dark:text-zinc-100 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
           >
             <LogIn className="w-3.5 sm:w-4 h-3.5 sm:h-4" />
             <span>Sign In</span>
