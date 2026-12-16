@@ -104,10 +104,10 @@ const CSS = `
 @keyframes rch-d2{to{transform:translate(-8%,-5%) scale(1.1)}}
 @keyframes rch-d3{to{transform:translate(-7%,6%) scale(1.06)}}
 .rch .fx{position:absolute;z-index:3;left:0;top:0;width:100%;height:100%;pointer-events:none}
-.rch .hero{position:absolute;z-index:6;left:0;right:0;top:44px;text-align:center;padding:0 20px}
+.rch .hero{position:absolute;z-index:6;left:0;right:0;top:36px;text-align:center;padding:0 20px}
 .rch .kick{display:inline-flex;align-items:center;gap:10px;font-size:11.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2)}
 .rch .kick i{width:6px;height:6px;border-radius:50%;background:var(--route);box-shadow:0 0 0 4px rgba(var(--ac),.18)}
-.rch h1{margin:16px auto 0;max-width:960px;font-family:"Source Serif 4",ui-serif,Georgia,serif;font-size:clamp(38px,5.8vw,74px);line-height:1.05;letter-spacing:-0.03em;font-weight:500}
+.rch h1{margin:14px auto 0;max-width:980px;font-family:"Source Serif 4",ui-serif,Georgia,serif;font-size:clamp(30px,4.3vw,56px);line-height:1.08;letter-spacing:-0.025em;font-weight:600}
 .rch h1 .w{display:inline-block}
 .rch h1 em{font-style:italic;color:var(--route)}
 .rch .ph{position:relative;white-space:nowrap}
@@ -115,22 +115,22 @@ const CSS = `
 .rch .ph.hit::after{animation:rch-mark 1.8s cubic-bezier(.5,0,.2,1)}
 .rch .ph.lit::after{transform:none;opacity:1}
 @keyframes rch-mark{0%{transform:scaleX(0);opacity:1}28%{transform:scaleX(1);opacity:1}76%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1);opacity:0}}
-.rch .lead{max-width:760px;margin:18px auto 0;font-size:clamp(14px,1.5vw,17px);line-height:1.6;color:var(--muted)}
-.rch .ctas{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:22px}
+.rch .lead{max-width:760px;margin:14px auto 0;font-size:clamp(14px,1.4vw,16.5px);line-height:1.55;color:var(--muted)}
+.rch .ctas{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:18px}
 .rch .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border-radius:12px;border:1px solid rgba(128,128,128,.22);background:rgba(255,255,255,.08);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--ink);font-size:14px;font-weight:600;cursor:pointer;transition:background .2s,transform .3s cubic-bezier(.3,1.6,.5,1),box-shadow .3s}
 .rch .btn:hover{background:rgba(128,128,128,.14);transform:translateY(-1px)}
 .rch .btn.pri{border-color:transparent;background:var(--route);color:#09090b;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 24px -10px rgba(var(--ac),.7)}
 .rch .btn.pri:hover{background:var(--route2);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 16px 30px -10px rgba(var(--ac),.8)}
-.rch .beacon{position:absolute;z-index:5;left:50%;top:372px;width:58px;height:58px;margin-left:-29px}
+.rch .beacon{position:absolute;z-index:5;left:50%;top:355px;width:58px;height:58px;margin-left:-29px}
 .rch .btile{width:100%;height:100%;border-radius:16px;background:var(--route);display:grid;place-items:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 0 0 6px rgba(var(--ac),.18),0 18px 34px -12px rgba(var(--ac),.75)}
 .rch .btile img{width:28px;height:28px;display:block;filter:brightness(0)}
-.rch .compose{position:absolute;z-index:5;left:50%;top:444px;pointer-events:none}
+.rch .compose{position:absolute;z-index:5;left:50%;top:426px;pointer-events:none}
 .rch .cen{position:absolute;left:0;top:0;transform:translateX(-50%);width:max-content}
 .rch .cbox{display:flex;align-items:center;gap:8px;height:30px;padding:0 13px 0 5px;border-radius:999px;background:var(--panel);border:1px solid rgba(128,128,128,.22);box-shadow:0 14px 30px -14px rgba(0,0,0,.45);font-size:12.5px;color:var(--ink);white-space:nowrap;transform:scale(0);transform-origin:50% 0}
 .rch .cbox .lab{height:20px;padding:0 8px;border-radius:999px;background:var(--tint);color:var(--route);font:500 11px/20px "JetBrains Mono",ui-monospace,monospace}
 .rch .caret{width:1.5px;height:14px;margin-left:-4px;background:var(--route);animation:rch-blink 1s steps(1) infinite}
 @keyframes rch-blink{50%{opacity:0}}
-.rch .crowd{position:absolute;z-index:2;left:0;right:0;top:495px;height:340px;pointer-events:none}
+.rch .crowd{position:absolute;z-index:2;left:0;right:0;top:490px;bottom:0;pointer-events:none}
 .rch .pw{position:absolute;left:0}
 .rch .pe{width:100%;height:100%;will-change:transform;transform-origin:50% 88%}
 .rch .hp{position:relative;width:100%;height:100%}
@@ -189,14 +189,22 @@ export function ColdEmailCrowdHero({
     const fx = $(".fx") as HTMLCanvasElement;
     const g = fx.getContext("2d")!;
     const dpr = Math.min(devicePixelRatio || 1, 2);
+    const crowd = $(".crowd");
+    const beaconEl = $(".beacon");
     let W = root.clientWidth;
     let H = root.clientHeight;
+    let BY = 384;
+    let TOP = 490;
+    let BH = 340;
     const size = () => {
       W = root.clientWidth;
       H = root.clientHeight;
       fx.width = W * dpr;
       fx.height = H * dpr;
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      BY = beaconEl.offsetTop + beaconEl.offsetHeight / 2;
+      TOP = crowd.offsetTop;
+      BH = Math.max(260, crowd.clientHeight);
     };
     size();
     const ro = new ResizeObserver(size);
@@ -205,12 +213,8 @@ export function ColdEmailCrowdHero({
     const AC = getComputedStyle(root).getPropertyValue("--ac").trim() || "52,211,153";
     const COL = `rgb(${AC})`;
     const al = (o: number) => `rgba(${AC},${o})`;
-    const BY = 401;
-    const TOP = 495;
-    const BH = 340;
     const isDark = theme === "dark";
 
-    const crowd = $(".crowd");
     const P: any[] = [];
     crowd.innerHTML = "";
     const fade = (p: any) =>
@@ -218,8 +222,8 @@ export function ColdEmailCrowdHero({
     const activeFilter = () => (isDark ? "invert(0.95)" : "none");
 
     function place(p: any, anywhere: boolean) {
-      p.t = 31 + rnd() * 54;
-      p.depth = (p.t - 31) / 54;
+      p.t = 28 + rnd() * 68;
+      p.depth = (p.t - 28) / 68;
       p.w = 140 + (p.t - 31.8) * 2.4;
       p.h = p.w * 1.35;
       p.dir = rnd() < 0.5 ? 1 : -1;
@@ -722,16 +726,17 @@ export function ColdEmailCrowdHero({
         </span>
         <h1>
           <span className="ph p1">
-            <span className="w">Your</span> <span className="w">code</span>{" "}
-            <span className="w">deserves</span>
+            <span className="w">YOUR</span> <span className="w">CODE</span>{" "}
+            <span className="w">DESERVES</span> <span className="w">A</span>
           </span>{" "}
-          <span className="w">a</span>{" "}
           <span className="ph p2">
             <em>
-              <span className="w">world-class</span>
+              <span className="w">WORLD-CLASS</span>
             </em>
           </span>{" "}
-          <span className="w">Git</span> <span className="w">platform.</span>
+          <span className="w">DISTRIBUTED</span>{" "}
+          <span className="w">GIT</span>{" "}
+          <span className="w">PLATFORM.</span>
         </h1>
         <p className="lead">
           {brand} unifies byte-compatible Git repositories, AI code reviews,
