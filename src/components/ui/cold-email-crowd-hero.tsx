@@ -88,8 +88,8 @@ const DEFAULT_DATA: Reach[] = [
 ];
 
 const CSS = `
-.rch{--base:#ffffff;--ac:24,24,27;--route2:#27272a;--tint:#f4f4f5;--rline:rgba(24,24,27,.14);--route:rgb(var(--ac));--panel:#ffffff;--ink:#09090b;--ink2:#3f3f46;--muted:#71717a;--grid:rgba(24,24,27,.05);--peep-inv:0}
-.rch.rch-dark{--base:#09090b;--ac:228,228,231;--route2:#ffffff;--tint:#18181b;--rline:rgba(228,228,231,.16);--route:rgb(var(--ac));--panel:#111113;--ink:#f4f4f5;--ink2:#d4d4d8;--muted:#71717a;--grid:rgba(255,255,255,.045);--peep-inv:0.88}
+.rch{--base:#ffffff;--ac:132,175,0;--route2:#6b8e00;--tint:rgba(200,255,41,.28);--rline:rgba(200,255,41,.5);--route:rgb(var(--ac));--panel:#ffffff;--ink:#09090b;--ink2:#3f3f46;--muted:#71717a;--grid:rgba(24,24,27,.05);--peep-inv:0}
+.rch.rch-dark{--base:#09090b;--ac:184,255,60;--route2:#c8ff29;--tint:rgba(184,255,60,.16);--rline:rgba(200,255,41,.3);--route:rgb(var(--ac));--panel:#111113;--ink:#f4f4f5;--ink2:#d4d4d8;--muted:#71717a;--grid:rgba(255,255,255,.045);--peep-inv:0.88}
 .rch,.rch *{box-sizing:border-box}
 .rch{position:relative;width:100%;height:100%;min-height:920px;overflow:hidden;background:var(--base);color:var(--ink);font-family:Geist,Inter,ui-sans-serif,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .rch a,.rch button{color:inherit;text-decoration:none}
@@ -100,7 +100,7 @@ const CSS = `
 .rch .kick i{width:5px;height:5px;border-radius:50%;background:var(--route)}
 .rch h1{margin:14px auto 0;max-width:920px;font-family:Geist,Inter,ui-sans-serif,system-ui,sans-serif;font-size:clamp(30px,4.2vw,54px);line-height:1.06;letter-spacing:-0.04em;font-weight:600}
 .rch h1 .w{display:inline-block}
-.rch h1 em{font-style:normal;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;text-decoration-color:rgba(var(--ac),.45)}
+.rch h1 em{font-style:normal;text-decoration:underline;text-decoration-thickness:2.5px;text-underline-offset:6px;text-decoration-color:#c8ff29}
 .rch .ph{position:relative;white-space:nowrap}
 .rch .ph::after{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:.06em;height:2px;background:var(--route);transform:scaleX(0);transform-origin:0 50%;opacity:0}
 .rch .ph.hit::after{animation:rch-mark 1.6s cubic-bezier(.5,0,.2,1)}
@@ -109,9 +109,10 @@ const CSS = `
 .rch .lead{max-width:680px;margin:12px auto 0;font-size:clamp(13.5px,1.3vw,15.5px);line-height:1.55;color:var(--muted)}
 .rch .ctas{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:16px}
 .rch .beacon{position:absolute;z-index:5;left:50%;top:485px;width:52px;height:52px;margin-left:-26px}
-.rch .btile{width:100%;height:100%;border-radius:10px;background:var(--panel);border:1px solid rgba(128,128,128,.3);display:grid;place-items:center;box-shadow:0 8px 24px -10px rgba(0,0,0,.35)}
-.rch .btile img{width:24px;height:24px;display:block}
-.rch.rch-dark .btile img{filter:invert(1)}
+.rch .btile{width:100%;height:100%;border-radius:10px;background:#c8ff29;border:1px solid rgba(0,0,0,.18);display:grid;place-items:center;box-shadow:0 8px 24px -10px rgba(184,255,60,.45)}
+.rch .btile img{width:24px;height:24px;display:block;filter:brightness(0)}
+.rch.rch-dark .btile{background:#b8ff3c;border:1px solid rgba(255,255,255,.2)}
+.rch.rch-dark .btile img{filter:brightness(0)}
 .rch .compose{position:absolute;z-index:5;left:50%;top:550px;pointer-events:none}
 .rch .cen{position:absolute;left:0;top:0;transform:translateX(-50%);width:max-content}
 .rch .cbox{display:flex;align-items:center;gap:8px;height:28px;padding:0 11px 0 5px;border-radius:6px;background:var(--panel);border:1px solid rgba(128,128,128,.28);font-size:12px;color:var(--ink);white-space:nowrap;transform:scale(0);transform-origin:50% 0}
@@ -134,8 +135,8 @@ const CSS = `
 .rch .tbox.reply{font-weight:500}
 .rch .tg{display:inline-flex;align-items:center;height:20px;padding:0 6px;border-radius:4px;font:500 11px/20px "JetBrains Mono",ui-monospace,monospace}
 .rch .tg.caution{color:#d97706;background:rgba(217,119,6,.12)}
-.rch .tg.route{color:#059669;background:rgba(16,185,129,.12)}
-.rch.rch-dark .tg.route{color:#34d399;background:rgba(52,211,153,.14)}
+.rch .tg.route{color:#5e8000;background:rgba(200,255,41,.28)}
+.rch.rch-dark .tg.route{color:#c8ff29;background:rgba(184,255,60,.16)}
 .rch .tg.plain{color:var(--ink2);background:rgba(128,128,128,.14)}
 @media (max-width:640px){.rch .beacon{top:510px}.rch .compose{top:575px}.rch .crowd{top:620px}}
 @media (prefers-reduced-motion:reduce){.rch *{animation:none!important;transition:none!important}}
@@ -781,7 +782,7 @@ export function ColdEmailCrowdHero({
           <button
             type="button"
             onClick={onSignUp}
-            className="w-1/2 sm:w-44 h-10 rounded-lg bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+            className="w-1/2 sm:w-44 h-10 rounded-lg bg-[#c8ff29] hover:bg-[#b8ff3c] text-zinc-950 text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
           >
             Sign Up
           </button>
