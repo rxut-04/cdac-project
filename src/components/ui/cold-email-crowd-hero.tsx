@@ -6,8 +6,6 @@
 import { useEffect, useRef, useState } from "react";
 import { animate, stagger } from "motion";
 import { Check, Command, Copy, LogIn, Terminal } from "lucide-react";
-import { AntiMetalButton } from "@/components/ui/anti-metal-button";
-import { LiquidButton } from "@/components/ui/liquid-glass-button";
 
 /* Open Peeps (CC0) crowd served from public bucket */
 const ASSET = (id: string) =>
@@ -90,64 +88,56 @@ const DEFAULT_DATA: Reach[] = [
 ];
 
 const CSS = `
-.rch{--base:#fafaf7;--c1:#e5ff80;--c2:#f4ff99;--c3:#d9ff66;--c4:#f7fce0;--ac:132,175,0;--route2:#6b8e00;--tint:rgba(200,255,41,.28);--rline:rgba(200,255,41,.5);--route:rgb(var(--ac));--panel:#ffffff;--ink:#111827;--ink2:#374151;--muted:#6b7280;--dome-c:#ffffff;--dome-mid:rgba(255,255,255,.86);--peep-inv:0}
-.rch.rch-dark{--base:#09090b;--c1:#b8ff3c;--c2:#c8ff29;--c3:#a3e635;--c4:#4d7c0f;--ac:184,255,60;--route2:#c8ff29;--tint:rgba(184,255,60,.16);--rline:rgba(200,255,41,.28);--route:rgb(var(--ac));--panel:#141418;--ink:#f4f4f5;--ink2:#d4d4d8;--muted:#a1a1aa;--dome-c:#09090b;--dome-mid:rgba(9,9,11,.88);--peep-inv:0.88}
+.rch{--base:#ffffff;--ac:24,24,27;--route2:#27272a;--tint:#f4f4f5;--rline:rgba(24,24,27,.14);--route:rgb(var(--ac));--panel:#ffffff;--ink:#09090b;--ink2:#3f3f46;--muted:#71717a;--grid:rgba(24,24,27,.05);--peep-inv:0}
+.rch.rch-dark{--base:#09090b;--ac:228,228,231;--route2:#ffffff;--tint:#18181b;--rline:rgba(228,228,231,.16);--route:rgb(var(--ac));--panel:#111113;--ink:#f4f4f5;--ink2:#d4d4d8;--muted:#71717a;--grid:rgba(255,255,255,.045);--peep-inv:0.88}
 .rch,.rch *{box-sizing:border-box}
-.rch{position:relative;width:100%;height:100%;min-height:920px;overflow:hidden;background:var(--base);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.rch{position:relative;width:100%;height:100%;min-height:920px;overflow:hidden;background:var(--base);color:var(--ink);font-family:Geist,Inter,ui-sans-serif,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .rch a,.rch button{color:inherit;text-decoration:none}
-.rch .bg{position:absolute;inset:0;overflow:hidden;background:var(--base)}
-.rch .bg i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.16;will-change:transform}
-.rch .b1{left:-14%;top:48%;width:58%;height:84%;background:var(--c1);animation:rch-d1 24s ease-in-out infinite alternate}
-.rch .b2{left:24%;top:58%;width:54%;height:76%;background:var(--c2);animation:rch-d2 28s ease-in-out infinite alternate}
-.rch .b3{right:-16%;top:42%;width:56%;height:88%;background:var(--c3);animation:rch-d3 26s ease-in-out infinite alternate}
-.rch .b4{left:52%;top:52%;width:26%;height:36%;background:var(--c4);animation:rch-d2 20s ease-in-out infinite alternate-reverse}
-.rch .dome{position:absolute;left:-28%;right:-28%;top:-52%;height:112%;border-radius:50%;background:radial-gradient(closest-side,var(--dome-c) 64%,var(--dome-mid) 78%,rgba(0,0,0,0) 100%)}
-.rch .grain{position:absolute;inset:0;width:100%;height:100%;opacity:.05}
-@keyframes rch-d1{to{transform:translate(9%,-7%) scale(1.08)}}
-@keyframes rch-d2{to{transform:translate(-8%,-5%) scale(1.1)}}
-@keyframes rch-d3{to{transform:translate(-7%,6%) scale(1.06)}}
+.rch .bg{position:absolute;inset:0;overflow:hidden;background-color:var(--base);background-image:linear-gradient(to right,var(--grid) 1px,transparent 1px),linear-gradient(to bottom,var(--grid) 1px,transparent 1px);background-size:48px 48px;mask-image:radial-gradient(ellipse 85% 75% at 50% 35%,#000 55%,transparent 100%)}
 .rch .fx{position:absolute;z-index:3;left:0;top:0;width:100%;height:100%;pointer-events:none}
-.rch .hero{position:absolute;z-index:6;left:0;right:0;top:24px;text-align:center;padding:0 20px}
-.rch .kick{display:inline-flex;align-items:center;gap:10px;font-size:11.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2)}
-.rch .kick i{width:6px;height:6px;border-radius:50%;background:var(--route);box-shadow:0 0 0 4px rgba(var(--ac),.18)}
-.rch h1{margin:10px auto 0;max-width:980px;font-family:"Source Serif 4",ui-serif,Georgia,serif;font-size:clamp(28px,4.0vw,52px);line-height:1.06;letter-spacing:-0.025em;font-weight:600}
+.rch .hero{position:absolute;z-index:6;left:0;right:0;top:28px;text-align:center;padding:0 20px}
+.rch .kick{display:inline-flex;align-items:center;gap:8px;padding:4px 10px;border:1px solid rgba(128,128,128,.22);border-radius:6px;background:var(--panel);font:500 11px/1.2 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+.rch .kick i{width:5px;height:5px;border-radius:50%;background:var(--route)}
+.rch h1{margin:14px auto 0;max-width:920px;font-family:Geist,Inter,ui-sans-serif,system-ui,sans-serif;font-size:clamp(30px,4.2vw,54px);line-height:1.06;letter-spacing:-0.04em;font-weight:600}
 .rch h1 .w{display:inline-block}
-.rch h1 em{font-style:italic;color:var(--route)}
+.rch h1 em{font-style:normal;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;text-decoration-color:rgba(var(--ac),.45)}
 .rch .ph{position:relative;white-space:nowrap}
-.rch .ph::after{content:"";position:absolute;z-index:-1;left:-.04em;right:-.04em;bottom:.09em;height:.28em;border-radius:.08em;background:var(--rline);transform:scaleX(0);transform-origin:0 50%;opacity:0}
-.rch .ph.hit::after{animation:rch-mark 1.8s cubic-bezier(.5,0,.2,1)}
-.rch .ph.lit::after{transform:none;opacity:1}
-@keyframes rch-mark{0%{transform:scaleX(0);opacity:1}28%{transform:scaleX(1);opacity:1}76%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1);opacity:0}}
-.rch .lead{max-width:760px;margin:10px auto 0;font-size:clamp(13.5px,1.3vw,16px);line-height:1.5;color:var(--muted)}
+.rch .ph::after{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:.06em;height:2px;background:var(--route);transform:scaleX(0);transform-origin:0 50%;opacity:0}
+.rch .ph.hit::after{animation:rch-mark 1.6s cubic-bezier(.5,0,.2,1)}
+.rch .ph.lit::after{transform:none;opacity:.35}
+@keyframes rch-mark{0%{transform:scaleX(0);opacity:.7}28%{transform:scaleX(1);opacity:.7}76%{transform:scaleX(1);opacity:.7}100%{transform:scaleX(1);opacity:0}}
+.rch .lead{max-width:680px;margin:12px auto 0;font-size:clamp(13.5px,1.3vw,15.5px);line-height:1.55;color:var(--muted)}
 .rch .ctas{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:16px}
-.rch .beacon{position:absolute;z-index:5;left:50%;top:485px;width:58px;height:58px;margin-left:-29px}
-.rch .btile{width:100%;height:100%;border-radius:16px;background:var(--route);display:grid;place-items:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 0 6px rgba(var(--ac),.18),0 18px 34px -12px rgba(var(--ac),.75)}
-.rch .btile img{width:28px;height:28px;display:block;filter:brightness(0)}
-.rch .compose{position:absolute;z-index:5;left:50%;top:556px;pointer-events:none}
+.rch .beacon{position:absolute;z-index:5;left:50%;top:485px;width:52px;height:52px;margin-left:-26px}
+.rch .btile{width:100%;height:100%;border-radius:10px;background:var(--panel);border:1px solid rgba(128,128,128,.3);display:grid;place-items:center;box-shadow:0 8px 24px -10px rgba(0,0,0,.35)}
+.rch .btile img{width:24px;height:24px;display:block}
+.rch.rch-dark .btile img{filter:invert(1)}
+.rch .compose{position:absolute;z-index:5;left:50%;top:550px;pointer-events:none}
 .rch .cen{position:absolute;left:0;top:0;transform:translateX(-50%);width:max-content}
-.rch .cbox{display:flex;align-items:center;gap:8px;height:30px;padding:0 13px 0 5px;border-radius:999px;background:var(--panel);border:1px solid rgba(128,128,128,.22);box-shadow:0 14px 30px -14px rgba(0,0,0,.45);font-size:12.5px;color:var(--ink);white-space:nowrap;transform:scale(0);transform-origin:50% 0}
-.rch .cbox .lab{height:20px;padding:0 8px;border-radius:999px;background:var(--tint);color:var(--route);font:500 11px/20px "JetBrains Mono",ui-monospace,monospace}
-.rch .caret{width:1.5px;height:14px;margin-left:-4px;background:var(--route);animation:rch-blink 1s steps(1) infinite}
+.rch .cbox{display:flex;align-items:center;gap:8px;height:28px;padding:0 11px 0 5px;border-radius:6px;background:var(--panel);border:1px solid rgba(128,128,128,.28);font-size:12px;color:var(--ink);white-space:nowrap;transform:scale(0);transform-origin:50% 0}
+.rch .cbox .lab{height:18px;padding:0 7px;border-radius:4px;background:var(--tint);color:var(--ink2);font:500 10.5px/18px "JetBrains Mono",ui-monospace,monospace}
+.rch .caret{width:1.5px;height:13px;margin-left:-4px;background:var(--route);animation:rch-blink 1s steps(1) infinite}
 @keyframes rch-blink{50%{opacity:0}}
-.rch .crowd{position:absolute;z-index:2;left:0;right:0;top:600px;bottom:0;pointer-events:none}
+.rch .crowd{position:absolute;z-index:2;left:0;right:0;top:595px;bottom:0;pointer-events:none}
 .rch .pw{position:absolute;left:0}
 .rch .pe{width:100%;height:100%;will-change:transform;transform-origin:50% 88%}
 .rch .hp{position:relative;width:100%;height:100%}
 .rch .pw img{display:block;width:100%;height:100%;transition:filter .45s,transform .5s cubic-bezier(.3,1.6,.5,1)}
-.rch .ok{position:absolute;left:64%;top:8%;width:24px;height:24px;border-radius:50%;background:var(--route);box-shadow:0 0 0 2.5px var(--panel),0 6px 12px -4px rgba(var(--ac),.6);display:grid;place-items:center;transform:scale(0);transition:transform .45s cubic-bezier(.3,1.7,.5,1)}
-.rch .ok svg{width:13px;height:13px}
+.rch .ok{position:absolute;left:64%;top:8%;width:22px;height:22px;border-radius:6px;background:var(--route);box-shadow:0 0 0 2px var(--panel);display:grid;place-items:center;transform:scale(0);transition:transform .4s cubic-bezier(.3,1.7,.5,1)}
+.rch .ok svg{width:12px;height:12px}
+.rch.rch-dark .ok svg path{stroke:#09090b}
 .rch .pw.done .ok{transform:scale(1)}
 .rch .tip{position:absolute;z-index:4;left:0;top:0;pointer-events:none;will-change:transform}
 .rch .tip .cen{top:auto;bottom:0}
-.rch .tbox{position:relative;display:flex;align-items:center;gap:8px;height:36px;padding:0 13px 0 7px;border-radius:12px;background:var(--panel);border:1px solid rgba(128,128,128,.22);box-shadow:0 18px 40px -16px rgba(0,0,0,.5);font-size:12.5px;font-weight:600;color:var(--ink);white-space:nowrap;transform:scale(0);transform-origin:50% 100%}
-.rch .tbox::after{content:"";position:absolute;left:50%;bottom:-5px;width:9px;height:9px;margin-left:-5px;background:var(--panel);border-right:1px solid rgba(128,128,128,.22);border-bottom:1px solid rgba(128,128,128,.22);transform:rotate(45deg)}
+.rch .tbox{position:relative;display:flex;align-items:center;gap:8px;height:32px;padding:0 11px 0 6px;border-radius:6px;background:var(--panel);border:1px solid rgba(128,128,128,.28);box-shadow:0 10px 24px -12px rgba(0,0,0,.45);font-size:12px;font-weight:500;color:var(--ink);white-space:nowrap;transform:scale(0);transform-origin:50% 100%}
+.rch .tbox::after{content:"";position:absolute;left:50%;bottom:-5px;width:8px;height:8px;margin-left:-4px;background:var(--panel);border-right:1px solid rgba(128,128,128,.28);border-bottom:1px solid rgba(128,128,128,.28);transform:rotate(45deg)}
 .rch .tbox.reply{font-weight:500}
-.rch .tg{display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:6px;font-size:11.5px;font-weight:600}
-.rch .tg.caution{color:#f59e0b;background:rgba(245,158,11,.15)}
-.rch .tg.route{color:#5e8000;background:rgba(200,255,41,.28)}
-.rch.rch-dark .tg.route{color:#c8ff29;background:rgba(184,255,60,.16)}
-.rch .tg.plain{color:var(--ink2);background:rgba(128,128,128,.16)}
-@media (max-width:640px){.rch .beacon{top:510px}.rch .compose{top:582px}.rch .crowd{top:625px}}
+.rch .tg{display:inline-flex;align-items:center;height:20px;padding:0 6px;border-radius:4px;font:500 11px/20px "JetBrains Mono",ui-monospace,monospace}
+.rch .tg.caution{color:#d97706;background:rgba(217,119,6,.12)}
+.rch .tg.route{color:#059669;background:rgba(16,185,129,.12)}
+.rch.rch-dark .tg.route{color:#34d399;background:rgba(52,211,153,.14)}
+.rch .tg.plain{color:var(--ink2);background:rgba(128,128,128,.14)}
+@media (max-width:640px){.rch .beacon{top:510px}.rch .compose{top:575px}.rch .crowd{top:620px}}
 @media (prefers-reduced-motion:reduce){.rch *{animation:none!important;transition:none!important}}
 `;
 
@@ -712,25 +702,7 @@ export function ColdEmailCrowdHero({
       className={`rch ${theme === "dark" ? "rch-dark" : ""} ${className}`}
     >
       <style>{CSS}</style>
-      <div className="bg" aria-hidden="true">
-        <i className="b1" />
-        <i className="b2" />
-        <i className="b3" />
-        <i className="b4" />
-        <div className="dome" />
-        <svg className="grain">
-          <filter id="rch-n">
-            <feTurbulence
-              type="fractalNoise"
-              baseFrequency=".8"
-              numOctaves={2}
-              stitchTiles="stitch"
-            />
-            <feColorMatrix type="saturate" values="0" />
-          </filter>
-          <rect width="100%" height="100%" filter="url(#rch-n)" />
-        </svg>
-      </div>
+      <div className="bg" aria-hidden="true" />
 
       <main className="hero">
         <span className="kick">
@@ -757,46 +729,46 @@ export function ColdEmailCrowdHero({
           high-speed workspace.
         </p>
 
-        {/* Minimalist Terminal Pill with Windows & Linux tabs */}
+        {/* Sharp Terminal Box with Windows & Linux tabs */}
         <div className="mt-4 flex flex-col items-center gap-2 select-none max-w-[94vw] sm:max-w-none mx-auto">
-          <div className="flex items-center p-0.5 rounded-lg bg-neutral-200/70 dark:bg-neutral-800/70 border border-neutral-300/60 dark:border-neutral-700/60 text-[11px] font-medium backdrop-blur-sm">
+          <div className="flex items-center p-0.5 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[11px] font-medium">
             <button
               type="button"
               onClick={() => setOs("win")}
-              className={`px-3 py-1 rounded-md transition-all cursor-pointer flex items-center gap-1.5 ${
+              className={`px-3 py-1 rounded-md transition-colors cursor-pointer flex items-center gap-1.5 ${
                 os === "win"
-                  ? "bg-white dark:bg-neutral-900 text-neutral-950 dark:text-white font-semibold shadow-2xs"
-                  : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white"
+                  ? "bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-100 font-semibold"
+                  : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100"
               }`}
             >
-              <Terminal className="w-3 h-3 text-neutral-500" />
+              <Terminal className="w-3 h-3" />
               <span>Windows (PowerShell)</span>
             </button>
             <button
               type="button"
               onClick={() => setOs("linux")}
-              className={`px-3 py-1 rounded-md transition-all cursor-pointer flex items-center gap-1.5 ${
+              className={`px-3 py-1 rounded-md transition-colors cursor-pointer flex items-center gap-1.5 ${
                 os === "linux"
-                  ? "bg-white dark:bg-neutral-900 text-neutral-950 dark:text-white font-semibold shadow-2xs"
-                  : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white"
+                  ? "bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-100 font-semibold"
+                  : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100"
               }`}
             >
-              <Command className="w-3 h-3 text-neutral-500" />
+              <Command className="w-3 h-3" />
               <span>Linux &amp; macOS (curl)</span>
             </button>
           </div>
 
-          <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white/90 dark:bg-neutral-900/90 border border-neutral-200 dark:border-neutral-800 text-xs font-mono text-neutral-800 dark:text-neutral-200 shadow-xs max-w-[92vw] sm:max-w-none overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            <span className="text-neutral-400 font-bold shrink-0">&gt;_</span>
+          <div className="flex items-center gap-2 px-3.5 py-2 rounded-lg bg-zinc-50 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800 text-xs font-mono text-zinc-800 dark:text-zinc-200 max-w-[92vw] sm:max-w-none overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <span className="text-zinc-400 font-bold shrink-0">&gt;_</span>
             <span className="whitespace-nowrap font-medium">{activeCmd}</span>
             <button
               type="button"
               onClick={copyCommand}
-              className="ml-1 p-1 hover:text-neutral-950 dark:hover:text-white text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-md transition-all cursor-pointer shrink-0"
+              className="ml-1 p-1 hover:text-zinc-950 dark:hover:text-white text-zinc-400 hover:bg-zinc-200/70 dark:hover:bg-zinc-800 rounded-md transition-colors cursor-pointer shrink-0"
               title="Copy command"
             >
               {copied ? (
-                <Check className="w-3.5 h-3.5 text-emerald-500 dark:text-[#b8ff3c]" />
+                <Check className="w-3.5 h-3.5 text-emerald-500" />
               ) : (
                 <Copy className="w-3.5 h-3.5" />
               )}
@@ -804,24 +776,24 @@ export function ColdEmailCrowdHero({
           </div>
         </div>
 
-        {/* Previous Sign Up & Sign In Action Buttons */}
-        <div className="ctas mx-auto w-full max-w-[340px] sm:max-w-md flex flex-row items-center justify-center gap-3 sm:gap-4">
-          <AntiMetalButton
+        {/* Sharp Monochrome Action Buttons */}
+        <div className="ctas mx-auto w-full max-w-[340px] sm:max-w-md flex flex-row items-center justify-center gap-3">
+          <button
+            type="button"
             onClick={onSignUp}
-            className="w-1/2 sm:w-44 !h-11 !rounded-xl text-xs sm:text-sm font-bold shadow-lg cursor-pointer"
-            accentFrom="#c8ff29"
-            accentTo="#b8ff3c"
-            label="Sign Up"
-          />
-
-          <LiquidButton
-            size="lg"
-            onClick={onSignIn}
-            className="w-1/2 sm:w-44 !h-11 !rounded-xl font-bold text-xs sm:text-sm text-neutral-900 dark:text-white bg-white/85 dark:bg-neutral-900/85 hover:bg-white dark:hover:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 shadow-md backdrop-blur-md transition-all hover:scale-[1.03] active:scale-[0.98] cursor-pointer"
+            className="w-1/2 sm:w-44 h-10 rounded-lg bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
           >
-            <LogIn className="w-3.5 sm:w-4 h-3.5 sm:h-4 text-neutral-700 dark:text-neutral-300" />
+            Sign Up
+          </button>
+
+          <button
+            type="button"
+            onClick={onSignIn}
+            className="w-1/2 sm:w-44 h-10 rounded-lg border border-zinc-300 dark:border-zinc-800 bg-transparent hover:bg-zinc-100 dark:hover:bg-zinc-900 text-zinc-900 dark:text-zinc-100 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+          >
+            <LogIn className="w-3.5 sm:w-4 h-3.5 sm:h-4" />
             <span>Sign In</span>
-          </LiquidButton>
+          </button>
         </div>
       </main>
 
