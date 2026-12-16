@@ -1,7 +1,6 @@
 "use client";
 import React, { useState, useEffect } from "react";
-import FigmaBrandHero from "@/components/ui/figma-brand-hero";
-import EdgeBlurMarqueeHero, { type EdgeBlurMarqueeImage } from "@/components/ui/edge-blur-marquee-hero";
+import { ColdEmailCrowdHero } from "@/components/ui/cold-email-crowd-hero";
 import { FolderGit2, GitBranch, LogIn, UserPlus, X, Sun, Moon } from "lucide-react";
 import { LiquidButton } from "@/components/ui/liquid-glass-button";
 import { AntiMetalButton } from "@/components/ui/anti-metal-button";
@@ -289,41 +288,13 @@ export default function DemoOne({
 
       {/* Main Content: Hero + Comparison Section */}
       <main className="flex-1 flex flex-col items-center w-full space-y-16 sm:space-y-24 pb-12">
-        <div className="w-full h-[calc(100svh-72px)] min-h-[620px]">
-          <EdgeBlurMarqueeHero
-            rowImages={HERO_MARQUEE_ROWS}
-            rows={3}
-            speed={32}
-            draggable
-            cardWidth={340}
-            cardHeight={240}
-            cardGap={24}
-            rowGap={24}
-            radius={20}
-            sharp={52}
-            curve={90}
-            depth={70}
-            blur={18}
-            stretch={140}
-            smear={55}
-            rainbow={75}
-            wobble={18}
-            backdrop
-            backdropShape="oval"
-            backdropWidth={62}
-            backdropHeight={76}
-            backdropOpacity={88}
-            backdropBlur={14}
-            contentWidth={960}
-            background="transparent"
-            backdropColor={theme === "dark" ? "#0a0a0c" : "#ffffff"}
-            headline="YOUR CODE DESERVES A WORLD-CLASS DISTRIBUTED GIT PLATFORM."
-          >
-            <FigmaBrandHero
-              onSignIn={handleSignIn}
-              onSignUp={handleSignUp}
-            />
-          </EdgeBlurMarqueeHero>
+        <div className="w-full h-[calc(100svh-72px)] min-h-[820px]">
+          <ColdEmailCrowdHero
+            brand="mygit"
+            theme={theme}
+            onSignIn={handleSignIn}
+            onSignUp={handleSignUp}
+          />
         </div>
 
         <div className="w-full flex flex-col items-center px-4 sm:px-8 space-y-16 sm:space-y-24">
