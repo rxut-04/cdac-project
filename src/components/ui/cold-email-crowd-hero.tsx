@@ -3,8 +3,11 @@
 /* Signal-led developer hero: a crowd of engineers walks past, a Git/AI/Collab
    signal pops over one developer, an action is composed, a packet flies along
    an arc, and the result comes back. Adapted for mygit with dark & light themes. */
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { animate, stagger } from "motion";
+import { Check, Command, Copy, LogIn, Terminal } from "lucide-react";
+import { AntiMetalButton } from "@/components/ui/anti-metal-button";
+import { LiquidButton } from "@/components/ui/liquid-glass-button";
 
 /* Open Peeps (CC0) crowd served from public bucket */
 const ASSET = (id: string) =>
@@ -104,10 +107,10 @@ const CSS = `
 @keyframes rch-d2{to{transform:translate(-8%,-5%) scale(1.1)}}
 @keyframes rch-d3{to{transform:translate(-7%,6%) scale(1.06)}}
 .rch .fx{position:absolute;z-index:3;left:0;top:0;width:100%;height:100%;pointer-events:none}
-.rch .hero{position:absolute;z-index:6;left:0;right:0;top:36px;text-align:center;padding:0 20px}
+.rch .hero{position:absolute;z-index:6;left:0;right:0;top:24px;text-align:center;padding:0 20px}
 .rch .kick{display:inline-flex;align-items:center;gap:10px;font-size:11.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2)}
 .rch .kick i{width:6px;height:6px;border-radius:50%;background:var(--route);box-shadow:0 0 0 4px rgba(var(--ac),.18)}
-.rch h1{margin:14px auto 0;max-width:980px;font-family:"Source Serif 4",ui-serif,Georgia,serif;font-size:clamp(30px,4.3vw,56px);line-height:1.08;letter-spacing:-0.025em;font-weight:600}
+.rch h1{margin:10px auto 0;max-width:980px;font-family:"Source Serif 4",ui-serif,Georgia,serif;font-size:clamp(28px,4.0vw,52px);line-height:1.06;letter-spacing:-0.025em;font-weight:600}
 .rch h1 .w{display:inline-block}
 .rch h1 em{font-style:italic;color:var(--route)}
 .rch .ph{position:relative;white-space:nowrap}
@@ -115,22 +118,18 @@ const CSS = `
 .rch .ph.hit::after{animation:rch-mark 1.8s cubic-bezier(.5,0,.2,1)}
 .rch .ph.lit::after{transform:none;opacity:1}
 @keyframes rch-mark{0%{transform:scaleX(0);opacity:1}28%{transform:scaleX(1);opacity:1}76%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1);opacity:0}}
-.rch .lead{max-width:760px;margin:14px auto 0;font-size:clamp(14px,1.4vw,16.5px);line-height:1.55;color:var(--muted)}
-.rch .ctas{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:18px}
-.rch .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border-radius:12px;border:1px solid rgba(128,128,128,.22);background:rgba(255,255,255,.08);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--ink);font-size:14px;font-weight:600;cursor:pointer;transition:background .2s,transform .3s cubic-bezier(.3,1.6,.5,1),box-shadow .3s}
-.rch .btn:hover{background:rgba(128,128,128,.14);transform:translateY(-1px)}
-.rch .btn.pri{border-color:transparent;background:var(--route);color:#09090b;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 24px -10px rgba(var(--ac),.7)}
-.rch .btn.pri:hover{background:var(--route2);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 16px 30px -10px rgba(var(--ac),.8)}
-.rch .beacon{position:absolute;z-index:5;left:50%;top:355px;width:58px;height:58px;margin-left:-29px}
+.rch .lead{max-width:760px;margin:10px auto 0;font-size:clamp(13.5px,1.3vw,16px);line-height:1.5;color:var(--muted)}
+.rch .ctas{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:16px}
+.rch .beacon{position:absolute;z-index:5;left:50%;top:410px;width:58px;height:58px;margin-left:-29px}
 .rch .btile{width:100%;height:100%;border-radius:16px;background:var(--route);display:grid;place-items:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 0 0 6px rgba(var(--ac),.18),0 18px 34px -12px rgba(var(--ac),.75)}
 .rch .btile img{width:28px;height:28px;display:block;filter:brightness(0)}
-.rch .compose{position:absolute;z-index:5;left:50%;top:426px;pointer-events:none}
+.rch .compose{position:absolute;z-index:5;left:50%;top:482px;pointer-events:none}
 .rch .cen{position:absolute;left:0;top:0;transform:translateX(-50%);width:max-content}
 .rch .cbox{display:flex;align-items:center;gap:8px;height:30px;padding:0 13px 0 5px;border-radius:999px;background:var(--panel);border:1px solid rgba(128,128,128,.22);box-shadow:0 14px 30px -14px rgba(0,0,0,.45);font-size:12.5px;color:var(--ink);white-space:nowrap;transform:scale(0);transform-origin:50% 0}
 .rch .cbox .lab{height:20px;padding:0 8px;border-radius:999px;background:var(--tint);color:var(--route);font:500 11px/20px "JetBrains Mono",ui-monospace,monospace}
 .rch .caret{width:1.5px;height:14px;margin-left:-4px;background:var(--route);animation:rch-blink 1s steps(1) infinite}
 @keyframes rch-blink{50%{opacity:0}}
-.rch .crowd{position:absolute;z-index:2;left:0;right:0;top:490px;bottom:0;pointer-events:none}
+.rch .crowd{position:absolute;z-index:2;left:0;right:0;top:535px;bottom:0;pointer-events:none}
 .rch .pw{position:absolute;left:0}
 .rch .pe{width:100%;height:100%;will-change:transform;transform-origin:50% 88%}
 .rch .hp{position:relative;width:100%;height:100%}
@@ -169,6 +168,19 @@ export function ColdEmailCrowdHero({
   className = "",
 }: ColdEmailCrowdHeroProps) {
   const ref = useRef<HTMLDivElement>(null);
+  const [os, setOs] = useState<"win" | "linux">("win");
+  const [copied, setCopied] = useState(false);
+
+  const winCmd = "irm https://the-only-git-platform-you-need.netlify.app/install.ps1 | iex";
+  const linuxCmd = "curl -fsSL https://the-only-git-platform-you-need.netlify.app/install.sh | bash";
+  const activeCmd = os === "win" ? winCmd : linuxCmd;
+
+  const copyCommand = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    navigator.clipboard.writeText(activeCmd);
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 2000);
+  };
 
   useEffect(() => {
     const root = ref.current!;
@@ -743,28 +755,72 @@ export function ColdEmailCrowdHero({
           collaborative whiteboards, and WebRTC engineering calls in one
           high-speed workspace.
         </p>
-        <div className="ctas">
-          {onSignUp ? (
-            <button type="button" className="btn pri" onClick={onSignUp}>
-              Start Free — Sign Up
+
+        {/* Minimalist Terminal Pill with Windows & Linux tabs */}
+        <div className="mt-4 flex flex-col items-center gap-2 select-none max-w-[94vw] sm:max-w-none mx-auto">
+          <div className="flex items-center p-0.5 rounded-lg bg-neutral-200/70 dark:bg-neutral-800/70 border border-neutral-300/60 dark:border-neutral-700/60 text-[11px] font-medium backdrop-blur-sm">
+            <button
+              type="button"
+              onClick={() => setOs("win")}
+              className={`px-3 py-1 rounded-md transition-all cursor-pointer flex items-center gap-1.5 ${
+                os === "win"
+                  ? "bg-white dark:bg-neutral-900 text-neutral-950 dark:text-white font-semibold shadow-2xs"
+                  : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white"
+              }`}
+            >
+              <Terminal className="w-3 h-3 text-neutral-500" />
+              <span>Windows (PowerShell)</span>
             </button>
-          ) : (
-            <a className="btn pri" href="#signup">
-              Start Free — Sign Up
-            </a>
-          )}
-          {onSignIn ? (
-            <button type="button" className="btn" onClick={onSignIn}>
-              Sign In
+            <button
+              type="button"
+              onClick={() => setOs("linux")}
+              className={`px-3 py-1 rounded-md transition-all cursor-pointer flex items-center gap-1.5 ${
+                os === "linux"
+                  ? "bg-white dark:bg-neutral-900 text-neutral-950 dark:text-white font-semibold shadow-2xs"
+                  : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white"
+              }`}
+            >
+              <Command className="w-3 h-3 text-neutral-500" />
+              <span>Linux &amp; macOS (curl)</span>
             </button>
-          ) : (
-            <a className="btn" href="#login">
-              Sign In
-            </a>
-          )}
-          <a className="btn" href="#install">
-            Install CLI
-          </a>
+          </div>
+
+          <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white/90 dark:bg-neutral-900/90 border border-neutral-200 dark:border-neutral-800 text-xs font-mono text-neutral-800 dark:text-neutral-200 shadow-xs max-w-[92vw] sm:max-w-none overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <span className="text-neutral-400 font-bold shrink-0">&gt;_</span>
+            <span className="whitespace-nowrap font-medium">{activeCmd}</span>
+            <button
+              type="button"
+              onClick={copyCommand}
+              className="ml-1 p-1 hover:text-neutral-950 dark:hover:text-white text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-md transition-all cursor-pointer shrink-0"
+              title="Copy command"
+            >
+              {copied ? (
+                <Check className="w-3.5 h-3.5 text-emerald-500 dark:text-[#b8ff3c]" />
+              ) : (
+                <Copy className="w-3.5 h-3.5" />
+              )}
+            </button>
+          </div>
+        </div>
+
+        {/* Previous Sign Up & Sign In Action Buttons */}
+        <div className="ctas mx-auto w-full max-w-[340px] sm:max-w-md flex flex-row items-center justify-center gap-3 sm:gap-4">
+          <AntiMetalButton
+            onClick={onSignUp}
+            className="w-1/2 sm:w-44 !h-11 !rounded-xl text-xs sm:text-sm font-bold shadow-lg cursor-pointer"
+            accentFrom="#c8ff29"
+            accentTo="#b8ff3c"
+            label="Sign Up"
+          />
+
+          <LiquidButton
+            size="lg"
+            onClick={onSignIn}
+            className="w-1/2 sm:w-44 !h-11 !rounded-xl font-bold text-xs sm:text-sm text-neutral-900 dark:text-white bg-white/85 dark:bg-neutral-900/85 hover:bg-white dark:hover:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 shadow-md backdrop-blur-md transition-all hover:scale-[1.03] active:scale-[0.98] cursor-pointer"
+          >
+            <LogIn className="w-3.5 sm:w-4 h-3.5 sm:h-4 text-neutral-700 dark:text-neutral-300" />
+            <span>Sign In</span>
+          </LiquidButton>
         </div>
       </main>
 
