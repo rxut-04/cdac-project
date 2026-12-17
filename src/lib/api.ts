@@ -576,6 +576,18 @@ export const whiteboardApi = {
     const res = await api.put(`/whiteboards/${id}`, payload);
     return res.data;
   },
+  updateByShareToken: async (
+    token: string,
+    payload: {
+      title?: string;
+      sceneJson?: string;
+      saveVersion?: boolean;
+      versionLabel?: string;
+    },
+  ): Promise<WhiteboardItem> => {
+    const res = await api.put(`/whiteboards/share/${encodeURIComponent(token)}`, payload);
+    return res.data;
+  },
   duplicate: async (id: number): Promise<WhiteboardItem> => {
     const res = await api.post(`/whiteboards/${id}/duplicate`);
     return res.data;

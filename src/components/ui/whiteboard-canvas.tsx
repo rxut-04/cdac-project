@@ -66,6 +66,7 @@ interface RemoteCursor {
 
 interface WhiteboardCanvasProps {
   whiteboard: WhiteboardItem;
+  shareToken?: string;
   currentUsername?: string;
   readOnly?: boolean;
   onUpdated?: (updated: WhiteboardItem) => void;
@@ -99,6 +100,7 @@ function getWsUrl(): string {
 
 export function WhiteboardCanvas({
   whiteboard,
+  shareToken,
   currentUsername = "guest",
   readOnly = false,
   onUpdated,
@@ -118,6 +120,12 @@ export function WhiteboardCanvas({
   const [stroke, setStroke] = useState(STROKE_COLORS[0]);
   const [fill, setFill] = useState(FILL_COLORS[0]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [inlineDraft, setInlineDraft] = useState<{
+    type: "text" | "sticky";
+    x: number;
+    y: number;
+    value: string;
+  } | null>(null);
   const [savingState, setSavingState] = useState<"saved" | "saving" | "dirty">("saved");
   const [showVersions, setShowVersions] = useState(false);
   const [versions, setVersions] = useState<WhiteboardVersionItem[]>([]);
@@ -132,12 +140,14 @@ export function WhiteboardCanvas({
   const wsRef = useRef<WebSocket | null>(null);
   const stompReadyRef = useRef(false);
   const dragRef = useRef<{
-    mode: "draw" | "move";
+    mode: "draw" | "move" | "resize";
     startX: number;
     startY: number;
     draftId?: string;
     origX?: number;
     origY?: number;
+    origW?: number;
+    origH?: number;
   } | null>(null);
   const lastBroadcastRef = useRef(0);
   const skipNextAutosaveRef = useRef(true);
@@ -255,7 +265,9 @@ export function WhiteboardCanvas({
       setSavingState("saving");
       try {
         const sceneJson = JSON.stringify({ elements });
-        const updated = await whiteboardApi.update(whiteboard.id, { sceneJson });
+        const updated = shareToken
+          ? await whiteboardApi.updateByShareToken(shareToken, { sceneJson })
+          : await whiteboardApi.update(whiteboard.id, { sceneJson });
         setSavingState("saved");
         onUpdated?.(updated);
       } catch {
@@ -263,7 +275,7 @@ export function WhiteboardCanvas({
       }
     }, 900);
     return () => window.clearTimeout(timer);
-  }, [elements, readOnly, whiteboard.id]);
+  }, [elements, readOnly, shareToken, whiteboard.id]);
 
   const commitHistory = useCallback((snapshot: WhiteboardElement[]) => {
     setHistory((prev) => [...prev.slice(-39), snapshot]);
@@ -311,6 +323,29 @@ export function WhiteboardCanvas({
     const { x, y } = getSvgCoords(e);
 
     if (tool === "select") {
+      const selectedEl = selectedId ? elements.find((el) => el.id === selectedId) : null;
+      if (
+        selectedEl &&
+        selectedEl.type !== "freehand" &&
+        selectedEl.type !== "line" &&
+        selectedEl.type !== "arrow"
+      ) {
+        const hx = Math.max(selectedEl.x, selectedEl.x + selectedEl.w);
+        const hy = Math.max(selectedEl.y, selectedEl.y + selectedEl.h);
+        if (Math.abs(x - hx) <= 10 && Math.abs(y - hy) <= 10) {
+          commitHistory(elements);
+          dragRef.current = {
+            mode: "resize",
+            startX: x,
+            startY: y,
+            draftId: selectedEl.id,
+            origW: selectedEl.w,
+            origH: selectedEl.h,
+          };
+          return;
+        }
+      }
+
       // Hit test from top-most element down
       const hit = [...elements].reverse().find((el) => {
         const minX = Math.min(el.x, el.x + el.w) - 6;
@@ -337,28 +372,7 @@ export function WhiteboardCanvas({
     }
 
     if (tool === "text" || tool === "sticky") {
-      const label = window.prompt(
-        tool === "sticky" ? "Sticky note text:" : "Text label:",
-        tool === "sticky" ? "Note..." : "Text",
-      );
-      if (!label) return;
-      commitHistory(elements);
-      const newEl: WhiteboardElement = {
-        id: `el-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-        type: tool,
-        x,
-        y,
-        w: tool === "sticky" ? 180 : Math.max(90, label.length * 9),
-        h: tool === "sticky" ? 120 : 34,
-        stroke: tool === "sticky" ? "#facc15" : stroke,
-        fill: tool === "sticky" ? "rgba(250,204,21,0.22)" : fill,
-        text: label,
-      };
-      const next = [...elements, newEl];
-      setElements(next);
-      setSelectedId(newEl.id);
-      setTool("select");
-      broadcastScene(next);
+      setInlineDraft({ type: tool, x, y, value: "" });
       return;
     }
 
@@ -402,6 +416,23 @@ export function WhiteboardCanvas({
 
     const drag = dragRef.current;
     if (!drag || !drag.draftId || readOnly) return;
+
+    if (drag.mode === "resize") {
+      const dx = x - drag.startX;
+      const dy = y - drag.startY;
+      setElements((prev) =>
+        prev.map((el) =>
+          el.id === drag.draftId
+            ? {
+                ...el,
+                w: Math.max(24, (drag.origW ?? el.w) + dx),
+                h: Math.max(24, (drag.origH ?? el.h) + dy),
+              }
+            : el,
+        ),
+      );
+      return;
+    }
 
     if (drag.mode === "move") {
       const dx = x - drag.startX;
@@ -954,16 +985,24 @@ export function WhiteboardCanvas({
                   <rect
                     x={el.x}
                     y={el.y}
-                    width={el.w}
-                    height={el.h}
+                    width={Math.max(60, el.w)}
+                    height={Math.max(40, el.h)}
                     rx={8}
                     fill={el.fill}
                     stroke={isSelected ? "#34d399" : el.stroke}
                     strokeWidth={isSelected ? 2 : 1.5}
                   />
-                  <text x={el.x + 12} y={el.y + 26} fill="#fef08a" fontSize="13">
-                    {el.text}
-                  </text>
+                  <foreignObject
+                    x={el.x + 10}
+                    y={el.y + 8}
+                    width={Math.max(40, el.w - 20)}
+                    height={Math.max(24, el.h - 16)}
+                    className="pointer-events-none"
+                  >
+                    <div className="h-full w-full overflow-hidden whitespace-pre-wrap break-words text-[13px] leading-snug text-yellow-200">
+                      {el.text}
+                    </div>
+                  </foreignObject>
                 </g>
               );
             }
@@ -996,6 +1035,28 @@ export function WhiteboardCanvas({
             return null;
           })}
 
+          {/* Resize handle on selected resizable shape */}
+          {(() => {
+            if (readOnly || !selectedId) return null;
+            const sel = elements.find((e) => e.id === selectedId);
+            if (!sel || sel.type === "freehand" || sel.type === "line" || sel.type === "arrow") return null;
+            const hx = Math.max(sel.x, sel.x + sel.w);
+            const hy = Math.max(sel.y, sel.y + sel.h);
+            return (
+              <rect
+                x={hx - 5}
+                y={hy - 5}
+                width={10}
+                height={10}
+                rx={2}
+                fill="#34d399"
+                stroke="#09090b"
+                strokeWidth={1.5}
+                className="cursor-nwse-resize"
+              />
+            );
+          })()}
+
           {/* Live multi-user cursors */}
           {Object.values(remoteCursors).map((cursor) => (
             <g key={cursor.clientId} transform={`translate(${cursor.x}, ${cursor.y})`}>
@@ -1007,6 +1068,68 @@ export function WhiteboardCanvas({
             </g>
           ))}
         </svg>
+
+        {inlineDraft && (
+          <textarea
+            autoFocus
+            value={inlineDraft.value}
+            onChange={(e) => setInlineDraft({ ...inlineDraft, value: e.target.value })}
+            placeholder={inlineDraft.type === "sticky" ? "Write sticky note..." : "Type text..."}
+            style={{ left: inlineDraft.x, top: inlineDraft.y }}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") {
+                setInlineDraft(null);
+              } else if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                const text = inlineDraft.value.trim();
+                if (text) {
+                  commitHistory(elements);
+                  const newEl: WhiteboardElement = {
+                    id: `el-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                    type: inlineDraft.type,
+                    x: inlineDraft.x,
+                    y: inlineDraft.y,
+                    w: inlineDraft.type === "sticky" ? 190 : Math.max(90, text.length * 9),
+                    h: inlineDraft.type === "sticky" ? 130 : 34,
+                    stroke: inlineDraft.type === "sticky" ? "#facc15" : stroke,
+                    fill: inlineDraft.type === "sticky" ? "rgba(250,204,21,0.22)" : fill,
+                    text,
+                  };
+                  const next = [...elements, newEl];
+                  setElements(next);
+                  setSelectedId(newEl.id);
+                  broadcastScene(next);
+                }
+                setInlineDraft(null);
+                setTool("select");
+              }
+            }}
+            onBlur={() => {
+              const text = inlineDraft.value.trim();
+              if (text) {
+                commitHistory(elements);
+                const newEl: WhiteboardElement = {
+                  id: `el-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                  type: inlineDraft.type,
+                  x: inlineDraft.x,
+                  y: inlineDraft.y,
+                  w: inlineDraft.type === "sticky" ? 190 : Math.max(90, text.length * 9),
+                  h: inlineDraft.type === "sticky" ? 130 : 34,
+                  stroke: inlineDraft.type === "sticky" ? "#facc15" : stroke,
+                  fill: inlineDraft.type === "sticky" ? "rgba(250,204,21,0.22)" : fill,
+                  text,
+                };
+                const next = [...elements, newEl];
+                setElements(next);
+                setSelectedId(newEl.id);
+                broadcastScene(next);
+              }
+              setInlineDraft(null);
+              setTool("select");
+            }}
+            className="absolute z-20 min-w-[160px] rounded-lg border border-emerald-500 bg-zinc-900/95 p-2 text-xs text-zinc-100 shadow-xl focus:outline-none"
+          />
+        )}
 
         {showVersions && (
           <div className="w-72 border-l border-zinc-800 bg-zinc-900/95 p-4 overflow-y-auto">

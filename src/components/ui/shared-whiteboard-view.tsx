@@ -48,6 +48,7 @@ export function SharedWhiteboardView({
         ) : (
           <WhiteboardCanvas
             whiteboard={board}
+            shareToken={shareToken}
             readOnly={board.sharePermission !== "EDIT"}
             onUpdated={setBoard}
           />

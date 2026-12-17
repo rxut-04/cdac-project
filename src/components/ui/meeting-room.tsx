@@ -202,6 +202,7 @@ export function MeetingRoom({
   const [selectedVideoId, setSelectedVideoId] = useState<string>("");
 
   const [localStream, setLocalStream] = useState<MediaStream | null>(null);
+  const [mediaReady, setMediaReady] = useState(false);
   const localStreamRef = useRef<MediaStream | null>(null);
   const screenStreamRef = useRef<MediaStream | null>(null);
   const pcsRef = useRef<Record<string, RTCPeerConnection>>({});
@@ -271,6 +272,8 @@ export function MeetingRoom({
           setMicOn(false);
           setCamOn(false);
         }
+      } finally {
+        setMediaReady(true);
       }
     },
     [],
@@ -316,6 +319,12 @@ export function MeetingRoom({
       ctx?.close().catch(() => {});
     };
   }, [localStream, micOn]);
+
+  // Broadcast active speaking state to peers
+  useEffect(() => {
+    if (!admitted) return;
+    sendSignal({ type: "speaking", speaking: selfSpeaking });
+  }, [admitted, selfSpeaking, sendSignal]);
 
   const createPeerConnection = useCallback(
     (remotePeerId: string, remoteUsername: string) => {
@@ -371,9 +380,9 @@ export function MeetingRoom({
     [sendSignal],
   );
 
-  // STOMP WebSocket signaling + auto-reconnect
+  // STOMP WebSocket signaling + auto-reconnect (waits for mediaReady so tracks exist before offer/answer)
   useEffect(() => {
-    if (deniedReason) return;
+    if (deniedReason || !mediaReady) return;
     let closed = false;
     let reconnectTimer: number | undefined;
 
@@ -511,6 +520,20 @@ export function MeetingRoom({
                   );
                   break;
 
+                case "speaking":
+                  setPeers((prev) =>
+                    prev[rPeerId]
+                      ? {
+                          ...prev,
+                          [rPeerId]: {
+                            ...prev[rPeerId],
+                            speaking: Boolean(msg.speaking),
+                          },
+                        }
+                      : prev,
+                  );
+                  break;
+
                 case "chat":
                   setChatMessages((prev) => [
                     ...prev,
@@ -591,7 +614,7 @@ export function MeetingRoom({
         // ignore
       }
     };
-  }, [admitted, createPeerConnection, currentUsername, deniedReason, isHost, room.roomCode]);
+  }, [admitted, createPeerConnection, currentUsername, deniedReason, isHost, mediaReady, room.roomCode]);
 
   const toggleMic = () => {
     const next = !micOn;
