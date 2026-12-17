@@ -149,6 +149,9 @@ function VoiceAgentProviderInner({ children }: { children: React.ReactNode }) {
   const [liveAudioLevel, setLiveAudioLevel] = useState(0.42);
 
   const pendingCutoffRef = useRef(false);
+  const sessionAttemptAtRef = useRef(0);
+  const receivedAgentMsgRef = useRef(false);
+  const userStoppedRef = useRef(false);
   const activeAudioRef = useRef<HTMLAudioElement | null>(null);
   const micStreamRef = useRef<MediaStream | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
@@ -326,15 +329,29 @@ function VoiceAgentProviderInner({ children }: { children: React.ReactNode }) {
   const conversation = useConversation({
     onConnect: () => {
       setErrorMessage(null);
-      try {
-        conversation.sendContextualUpdate(
-          "The user is on mygit — a byte-compatible distributed Git platform. If they ask how to install mygit, tell them Windows PowerShell: irm https://the-only-git-platform-you-need.netlify.app/install.ps1 | iex, or Linux/macOS: curl -fsSL https://the-only-git-platform-you-need.netlify.app/install.sh | bash. Keep your tone calm, warm, and energetic.",
-        );
-      } catch {
-        // Ignore if contextual update isn't ready
-      }
+      window.setTimeout(() => {
+        try {
+          conversation.sendContextualUpdate(
+            "The user is on mygit — a byte-compatible distributed Git platform. If they ask how to install mygit, tell them Windows PowerShell: irm https://the-only-git-platform-you-need.netlify.app/install.ps1 | iex, or Linux/macOS: curl -fsSL https://the-only-git-platform-you-need.netlify.app/install.sh | bash. Keep your tone calm, warm, and energetic.",
+          );
+        } catch {
+          // Ignore if contextual update isn't ready
+        }
+      }, 350);
     },
     onDisconnect: () => {
+      const elapsed = Date.now() - sessionAttemptAtRef.current;
+      if (
+        !userStoppedRef.current &&
+        !pendingCutoffRef.current &&
+        !isLocalLimitMode &&
+        !receivedAgentMsgRef.current &&
+        elapsed < 8000
+      ) {
+        // ElevenLabs server closed immediately (e.g. quota/agent rejection): fall back to local voice loop
+        void startLocalAssistantLoop();
+        return;
+      }
       if (!pendingCutoffRef.current && !isLocalLimitMode) {
         setIsActivated(false);
       }
@@ -347,6 +364,7 @@ function VoiceAgentProviderInner({ children }: { children: React.ReactNode }) {
       };
       const isAi = msg?.source === "ai" || msg?.role === "agent";
       if (isAi && msg?.message) {
+        receivedAgentMsgRef.current = true;
         const charCount = msg.message.length;
         setUsedCredits((prev) => {
           const updated = prev + charCount;
@@ -415,6 +433,9 @@ function VoiceAgentProviderInner({ children }: { children: React.ReactNode }) {
     setIsActivated(true);
     setErrorMessage(null);
     pendingCutoffRef.current = false;
+    userStoppedRef.current = false;
+    receivedAgentMsgRef.current = false;
+    sessionAttemptAtRef.current = Date.now();
 
     try {
       if (
@@ -428,7 +449,7 @@ function VoiceAgentProviderInner({ children }: { children: React.ReactNode }) {
       }
       await conversation.startSession({
         agentId: AGENT_ID,
-        connectionType: "webrtc",
+        connectionType: "websocket",
       });
     } catch (err) {
       console.warn("Microphone or session initialization:", err);
@@ -436,12 +457,15 @@ function VoiceAgentProviderInner({ children }: { children: React.ReactNode }) {
       if (name === "NotAllowedError" || name === "PermissionDeniedError") {
         setErrorMessage("Mic blocked");
         setTimeout(() => setErrorMessage(null), 2500);
+        setIsActivated(false);
+      } else {
+        void startLocalAssistantLoop();
       }
-      setIsActivated(false);
     }
   }, [conversation, startLocalAssistantLoop]);
 
   const stopSession = useCallback(async () => {
+    userStoppedRef.current = true;
     pendingCutoffRef.current = false;
     cleanupLocalAudio();
     try {
