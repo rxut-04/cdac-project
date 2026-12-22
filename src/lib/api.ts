@@ -665,3 +665,83 @@ export const meetingApi = {
     return res.data;
   },
 };
+
+export type CollaboratorRole = "READ" | "WRITE" | "ADMIN";
+
+export interface CollaboratorItem {
+  id: number;
+  repositoryId: number;
+  repoName: string;
+  ownerUsername: string;
+  isPrivate: boolean;
+  description?: string | null;
+  userId: number;
+  username: string;
+  email: string;
+  invitedByUsername: string;
+  role: CollaboratorRole;
+  status: "PENDING" | "ACCEPTED" | "DECLINED";
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CollaborateOverview {
+  sharedRepos: CollaboratorItem[];
+  incomingInvites: CollaboratorItem[];
+  outgoingCollaborators: CollaboratorItem[];
+}
+
+export const collaborateApi = {
+  getOverview: async (): Promise<CollaborateOverview> => {
+    const res = await api.get("/collaborate/overview");
+    return res.data;
+  },
+  listForRepo: async (
+    owner: string,
+    repoName: string,
+  ): Promise<{ myRole: string; collaborators: CollaboratorItem[] }> => {
+    const res = await api.get(`/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/collaborators`);
+    return res.data;
+  },
+  invite: async (
+    owner: string,
+    repoName: string,
+    usernameOrEmail: string,
+    role: CollaboratorRole,
+  ): Promise<CollaboratorItem> => {
+    const res = await api.post(
+      `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/collaborators`,
+      { usernameOrEmail, role },
+    );
+    return res.data;
+  },
+  updateRole: async (
+    owner: string,
+    repoName: string,
+    collabId: number,
+    role: CollaboratorRole,
+  ): Promise<CollaboratorItem> => {
+    const res = await api.patch(
+      `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/collaborators/${collabId}`,
+      { role },
+    );
+    return res.data;
+  },
+  remove: async (
+    owner: string,
+    repoName: string,
+    collabId: number,
+  ): Promise<{ deleted: boolean }> => {
+    const res = await api.delete(
+      `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/collaborators/${collabId}`,
+    );
+    return res.data;
+  },
+  respondToInvite: async (
+    inviteId: number,
+    action: "ACCEPT" | "DECLINE",
+  ): Promise<CollaboratorItem> => {
+    const res = await api.post(`/collaborate/invites/${inviteId}/respond`, { action });
+    return res.data;
+  },
+};

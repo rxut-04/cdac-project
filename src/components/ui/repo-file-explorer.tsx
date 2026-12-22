@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useState, useMemo, useEffect } from "react";
-import { api, repoApi } from "@/lib/api";
+import { api, collaborateApi, repoApi } from "@/lib/api";
 import {
   FileTree,
   FileTreeNode,
@@ -21,6 +21,7 @@ import { DitherButton } from "@/components/dithercn/dither-button";
 import { AiReviewPanel, AiRepoSettingsCard } from "@/components/ui/ai-review-panel";
 import { PrWhiteboardPanel } from "@/components/ui/pr-whiteboard-panel";
 import { RepoMeetingsPanel } from "@/components/ui/repo-meetings-panel";
+import { RepoCollaboratorsPanel } from "@/components/ui/repo-collaborators-panel";
 import { NumberTicker } from "@/components/ui/number-ticker";
 import { Hourglass } from "@/components/ui/hourglass";
 import {
@@ -413,6 +414,15 @@ export function RepoFileExplorer({
   const isOwner = Boolean(
     !readOnlyShare && currentUsername && ownerUsername && currentUsername.toLowerCase() === ownerUsername.toLowerCase()
   );
+  const [repoRole, setRepoRole] = useState<string>("NONE");
+  useEffect(() => {
+    if (!ownerUsername || !currentRepoName || readOnlyShare) return;
+    collaborateApi
+      .listForRepo(ownerUsername, currentRepoName)
+      .then((res) => setRepoRole(res.myRole || "NONE"))
+      .catch(() => {});
+  }, [ownerUsername, currentRepoName, readOnlyShare]);
+  const canWrite = isOwner || repoRole === "WRITE" || repoRole === "ADMIN";
   const [shareCopied, setShareCopied] = useState(false);
   const [liveUrlCopied, setLiveUrlCopied] = useState(false);
   const [accessRequested, setAccessRequested] = useState(false);
@@ -2499,7 +2509,7 @@ export function RepoFileExplorer({
                 ownerUsername={ownerUsername}
                 repoName={currentRepoName}
                 prNumber={prDetail.prNumber}
-                canEdit={isOwner}
+                canEdit={canWrite}
                 onSuggestionApplied={() => {
                   loadPrDetail(prDetail.prNumber);
                   fetchFiles(currentBranch);
@@ -2512,7 +2522,7 @@ export function RepoFileExplorer({
                 pullRequestId={prDetail.id}
                 prNumber={prDetail.prNumber}
                 currentUsername={currentUsername || ownerUsername}
-                canEdit={isOwner}
+                canEdit={canWrite}
               />
 
               {/* Discussion & Review Comments */}
@@ -3548,6 +3558,14 @@ export function RepoFileExplorer({
                 Renaming will update the remote clone URL immediately.
               </p>
             </form>
+
+            {/* Collaborators Management */}
+            <div className="pt-4 border-t border-border/30">
+              <RepoCollaboratorsPanel
+                ownerUsername={ownerUsername}
+                repoName={currentRepoName}
+              />
+            </div>
 
             {/* Description */}
             <form onSubmit={handleUpdateDescription} className="space-y-3 pt-4 border-t border-border/30">

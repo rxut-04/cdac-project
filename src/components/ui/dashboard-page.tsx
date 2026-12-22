@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { DashboardReviewsTab } from "@/components/ui/dashboard-reviews-tab";
 import { DashboardWhiteboardsTab } from "@/components/ui/dashboard-whiteboards-tab";
 import { DashboardMeetingsTab } from "@/components/ui/dashboard-meetings-tab";
+import { DashboardCollaborateTab } from "@/components/ui/dashboard-collaborate-tab";
 import { DashboardCommandPalette } from "@/components/ui/dashboard-command-palette";
 import { Commit3DTimelineTab } from "@/components/ui/commit-3d-timeline-tab";
 import { LeaderboardTab } from "@/components/ui/leaderboard-tab";
@@ -2418,6 +2419,29 @@ export function DashboardPage({
         return <DashboardMeetingsTab currentUsername={username} repos={repos} />;
       }
 
+      case "/collaborate": {
+        return (
+          <DashboardCollaborateTab
+            currentUsername={username}
+            ownedRepos={repos}
+            onOpenSharedRepo={(shared) => {
+              setSelectedRepoForTree({
+                id: shared.id,
+                name: shared.name,
+                ownerUsername: shared.ownerUsername,
+                isPrivate: shared.isPrivate,
+                description: shared.description || "",
+                lang: "Git",
+                stars: 0,
+                forks: 0,
+                updated: "Shared",
+                starred: false,
+              });
+            }}
+          />
+        );
+      }
+
       case "/leaderboard": {
         return <LeaderboardTab currentUsername={username} />;
       }
@@ -4038,6 +4062,16 @@ export function DashboardPage({
                   onClick={(e) => {
                     e.preventDefault();
                     navigateTab("/meetings");
+                  }}
+                />
+                <Sidebar001Item
+                  href="/collaborate"
+                  label="Collaborate"
+                  isActive={active === "/collaborate"}
+                  isNew={true}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateTab("/collaborate");
                   }}
                 />
                 <Sidebar001Item
