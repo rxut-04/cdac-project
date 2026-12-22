@@ -182,7 +182,25 @@ export function DashboardPage({
 
   // Repositories & Live Dashboard State (100% fetched from PostgreSQL tables)
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const [selectedRepoForTree, setSelectedRepoForTree] = useState<any | null>(null);
+  const [selectedRepoForTree, _setSelectedRepoForTree] = useState<any | null>(null);
+  const activeRef = React.useRef("/dashboard");
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const setSelectedRepoForTree = useCallback((repo: any | null) => {
+    _setSelectedRepoForTree(repo);
+    if (typeof window === "undefined") return;
+    if (repo) {
+      const owner = repo.ownerUsername || username;
+      const targetHash = `#dashboard/repo/${encodeURIComponent(owner)}/${encodeURIComponent(repo.name)}`;
+      if (window.location.hash !== targetHash) {
+        window.history.pushState({ dashboardTab: activeRef.current, repo }, "", targetHash);
+      }
+    } else {
+      const tabHash = `#dashboard${activeRef.current === "/dashboard" ? "" : activeRef.current}`;
+      if (window.location.hash !== tabHash) {
+        window.history.pushState({ dashboardTab: activeRef.current, repo: null }, "", tabHash);
+      }
+    }
+  }, [username]);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [repos, setRepos] = useState<any[]>([]);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -867,10 +885,48 @@ export function DashboardPage({
   };
 
   const navigateTab = (tab: string) => {
-    setSelectedRepoForTree(null);
+    _setSelectedRepoForTree(null);
+    activeRef.current = tab;
     setActive(tab);
     setMobileMenuOpen(false);
+    if (typeof window !== "undefined") {
+      const targetHash = `#dashboard${tab === "/dashboard" ? "" : tab}`;
+      if (window.location.hash !== targetHash) {
+        window.history.pushState({ dashboardTab: tab, repo: null }, "", targetHash);
+      }
+    }
   };
+
+  // Sync browser Back (<) and Forward (>) buttons with dashboard tabs & opened repos
+  useEffect(() => {
+    const syncFromHash = (e?: PopStateEvent) => {
+      const state = e?.state as { dashboardTab?: string; repo?: any } | null;
+      const hash = window.location.hash.replace(/^#/, "");
+      if (!hash.startsWith("dashboard")) return;
+      if (state?.repo) {
+        _setSelectedRepoForTree(state.repo);
+        return;
+      }
+      if (hash.startsWith("dashboard/repo/")) {
+        const parts = hash.slice(15).split("/").filter(Boolean);
+        if (parts.length >= 2) {
+          const owner = decodeURIComponent(parts[0]);
+          const name = decodeURIComponent(parts[1]);
+          const match = repos.find(
+            (r) => r.name === name && (r.ownerUsername || username).toLowerCase() === owner.toLowerCase(),
+          );
+          _setSelectedRepoForTree(match || { name, ownerUsername: owner });
+          return;
+        }
+      }
+      _setSelectedRepoForTree(null);
+      const sub = hash === "dashboard" ? "/dashboard" : `/${hash.slice(10)}`;
+      activeRef.current = sub;
+      setActive(sub);
+    };
+    window.addEventListener("popstate", syncFromHash);
+    return () => window.removeEventListener("popstate", syncFromHash);
+  }, [repos, username]);
 
   // -------------------------------------------------------------
   // RENDER MAIN CONTENT VIEW SWITCHER

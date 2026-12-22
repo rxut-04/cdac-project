@@ -95,7 +95,7 @@ function AppContent() {
       const hash = window.location.hash.replace("#", "").toLowerCase();
       if (hash === "login") return "login";
       if (hash === "signup" || hash === "sign-up") return "signup";
-      if (hash === "dashboard") return "dashboard";
+      if (hash === "dashboard" || hash.startsWith("dashboard/")) return "dashboard";
       if (hash === "docs") return "docs";
     }
     return "home";
@@ -137,7 +137,7 @@ function AppContent() {
       const hash = window.location.hash.replace("#", "").toLowerCase();
       if (hash === "login") setPage("login");
       else if (hash === "signup" || hash === "sign-up") setPage("signup");
-      else if (hash === "dashboard") setPage("dashboard");
+      else if (hash === "dashboard" || hash.startsWith("dashboard/")) setPage("dashboard");
       else if (hash === "docs") setPage("docs");
       else setPage("home");
     };
