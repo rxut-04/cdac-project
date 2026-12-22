@@ -65,6 +65,7 @@ import {
   Rocket,
   ExternalLink,
   TrendingUp,
+  Play,
 } from "lucide-react";
 
 export interface RepoFileExplorerProps {
