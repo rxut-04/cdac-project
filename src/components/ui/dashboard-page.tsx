@@ -1744,7 +1744,7 @@ export function DashboardPage({
                   </div>
                   <div className="space-y-1 pt-2.5 border-t border-neutral-800">
                     <p className="text-neutral-500 font-sans font-medium text-[11px]"># Option 2: Link an existing repository</p>
-                    <p className="text-cyan-400">mygit remote add origin https://32-237-77-19.sslip.io/api/repos/{createdRepoSetup}</p>
+                    <p className="text-cyan-400">mygit remote add origin https://16-179-67-52.sslip.io/api/repos/{createdRepoSetup}</p>
                     <p className="text-cyan-400">mygit push origin main</p>
                   </div>
                 </div>
@@ -3772,7 +3772,7 @@ export function DashboardPage({
                   {[
                     { label: "Authenticate CLI (Google/Email)", cmd: cliLoginCmd },
                     { label: "Create Cloud Repository", cmd: "mygit repo create my-project" },
-                    { label: "Clone repository", cmd: "mygit clone https://32-237-77-19.sslip.io/api/repos/" + username + "/mygit-kernel" },
+                    { label: "Clone repository", cmd: "mygit clone https://16-179-67-52.sslip.io/api/repos/" + username + "/mygit-kernel" },
                     { label: "Push code", cmd: "mygit push origin main" },
                   ].map((item) => (
                     <div key={item.label} className="p-2.5 rounded border border-border/40 bg-background/80 space-y-1">

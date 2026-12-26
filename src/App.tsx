@@ -152,7 +152,7 @@ function AppContent() {
 
   // Pre-warm AWS Cloud backend connection on app load so login/signup is instant
   useEffect(() => {
-    fetch("https://32-237-77-19.sslip.io/api/health").catch(() => {});
+    fetch("https://16-179-67-52.sslip.io/api/health").catch(() => {});
   }, []);
 
   // Handle invalid/expired backend JWT events from api interceptor

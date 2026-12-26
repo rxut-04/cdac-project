@@ -188,7 +188,7 @@ function getInitialFilesForRepo(repoName: string, owner: string): RepoFile[] {
 
 \`\`\`bash
 # Clone this repository
-mygit clone https://32-237-77-19.sslip.io/api/repos/${repoName}
+mygit clone https://16-179-67-52.sslip.io/api/repos/${repoName}
 cd ${repoName}
 
 # Inspect status
@@ -430,7 +430,7 @@ export function RepoFileExplorer({
   const [requestingAccess, setRequestingAccess] = useState(false);
   const [requestModalOpen, setRequestModalOpen] = useState(false);
   const [requestMessage, setRequestMessage] = useState("");
-  const backendOrigin = (api.defaults.baseURL || "https://32-237-77-19.sslip.io/api").replace(/\/api\/?$/, "");
+  const backendOrigin = (api.defaults.baseURL || "https://16-179-67-52.sslip.io/api").replace(/\/api\/?$/, "");
 
   const handleRequestAccess = async () => {
     if (requestingAccess || accessRequested) return;
@@ -654,7 +654,7 @@ export function RepoFileExplorer({
     setDeploymentLogs([]);
     setTroubleshootMessages([]);
 
-    const baseUrl = (api.defaults.baseURL || "https://32-237-77-19.sslip.io/api").replace(/\/+$/, "");
+    const baseUrl = (api.defaults.baseURL || "https://16-179-67-52.sslip.io/api").replace(/\/+$/, "");
     let streamedLogs: any[] = [];
     try {
       const es = new EventSource(`${baseUrl}/deployments/${dep.id}/logs/stream`);
@@ -1056,9 +1056,9 @@ export function RepoFileExplorer({
   const [copiedHttps, setCopiedHttps] = useState(false);
   const [copiedSha, setCopiedSha] = useState<string | null>(null);
 
-  const cloneCmd = `mygit clone https://32-237-77-19.sslip.io/api/repos/${currentRepoName}`;
-  const httpsUrl = `https://32-237-77-19.sslip.io/api/repos/${currentRepoName}`;
-  const downloadZipUrl = `https://32-237-77-19.sslip.io/api/repos/${encodeURIComponent(currentRepoName)}/archive/zip?branch=${encodeURIComponent(currentBranch)}`;
+  const cloneCmd = `mygit clone https://16-179-67-52.sslip.io/api/repos/${currentRepoName}`;
+  const httpsUrl = `https://16-179-67-52.sslip.io/api/repos/${currentRepoName}`;
+  const downloadZipUrl = `https://16-179-67-52.sslip.io/api/repos/${encodeURIComponent(currentRepoName)}/archive/zip?branch=${encodeURIComponent(currentBranch)}`;
 
   // Fetch branches
   useEffect(() => {
