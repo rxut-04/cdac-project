@@ -147,7 +147,12 @@ export default function GlyphMoundVoiceInput({
   rightAction,
 }: GlyphMoundVoiceInputProps) {
   const isControlled = typeof value === "string" && typeof onChange === "function"
-  const words = useMemo(() => phrase.trim().split(/[ \t\r\n]+/).filter(Boolean), [phrase])
+  const controlledWords = useMemo(
+    () => (isControlled ? (value || "").trim().split(/[ \t\r\n]+/).filter(Boolean) : []),
+    [isControlled, value]
+  )
+  const demoWords = useMemo(() => phrase.trim().split(/[ \t\r\n]+/).filter(Boolean), [phrase])
+  const words = isControlled ? controlledWords : demoWords
 
   const cardRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -176,6 +181,8 @@ export default function GlyphMoundVoiceInput({
     reduced: false,
     liveDictating: false,
     liveStartClock: 0,
+    liveSpawned: 0,
+    liveWordLand: [] as number[],
   })
 
   const propsRef = useRef({ autoPlay, onTranscript, words, variant, isControlled, onChange })
@@ -247,6 +254,9 @@ export default function GlyphMoundVoiceInput({
           rec.start()
           eng.current.liveDictating = true
           eng.current.liveStartClock = eng.current.clock
+          eng.current.liveSpawned = baseText ? baseText.split(/\s+/).filter(Boolean).length : 0
+          eng.current.liveWordLand = Array.from({ length: eng.current.liveSpawned }, () => 0)
+          eng.current.particles = []
           setLiveDictating(true)
           setPhase("listening")
           setSeconds(0)
@@ -364,7 +374,23 @@ export default function GlyphMoundVoiceInput({
 
       const reduced = e.reduced
 
-      if (!ctrl) {
+      if (e.liveDictating) {
+        for (let i = 0; i < ws.length; i++) {
+          const el = wordRefs.current[i]
+          if (!el) continue
+          const born = e.liveWordLand[i]
+          if (born === undefined) {
+            el.style.opacity = "0"
+            continue
+          }
+          const land = born + (reduced ? 0 : 0.48)
+          const p = clamp01((e.clock - land + 0.1) / 0.42)
+          const op = reduced ? smooth(p * 2) : p <= 0 ? 0.15 : 0.3 + 0.7 * smooth(p)
+          const blur = reduced ? 0 : 7 * (1 - smooth(p))
+          el.style.opacity = op.toFixed(3)
+          el.style.filter = blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : "none"
+        }
+      } else if (!ctrl) {
         const idleOp = !tl
           ? 1
           : t < tl.tap
@@ -512,7 +538,38 @@ export default function GlyphMoundVoiceInput({
         }
       }
 
-      if (!reduced && tl && !e.liveDictating) {
+      if (!reduced && e.liveDictating) {
+        while (e.liveSpawned < ws.length) {
+          const i = e.liveSpawned++
+          e.liveWordLand[i] = e.clock
+          const el = wordRefs.current[i]
+          if (!el) continue
+          const cr = card.getBoundingClientRect()
+          const r = el.getBoundingClientRect()
+          const tx = r.left - cr.left
+          const ty = r.top - cr.top + r.height / 2
+          const n = Math.min(26, 12 + Math.round(ws[i].length * 2))
+          const c = moundCentre(animT)
+          for (let k = 0; k < n; k++) {
+            const sx = c + (Math.random() - 0.5) * w * 0.14
+            const sy = base - env * maxMoundHeight * shape(sx, animT, false) + 4
+            const x1 = tx + Math.random() * Math.max(8, r.width)
+            const y1 = ty + (Math.random() - 0.5) * Math.max(8, r.height) * 0.7
+            e.particles.push({
+              word: i,
+              born: e.clock + Math.random() * 0.16,
+              dur: 0.36 + Math.random() * 0.18,
+              x0: sx,
+              y0: sy,
+              cx: (sx + x1) / 2 + (Math.random() - 0.3) * 44,
+              cy: Math.min(sy, y1) - 6 - Math.random() * 22,
+              x1,
+              y1,
+              size: v === "glyph" ? 1.5 + Math.random() * 1.1 : 0.9 + Math.random() * 0.8,
+            })
+          }
+        }
+      } else if (!reduced && tl && !e.liveDictating) {
         while (e.spawned < ws.length && t >= tl.spawns[e.spawned]) {
           const i = e.spawned++
           const el = wordRefs.current[i]
@@ -542,6 +599,9 @@ export default function GlyphMoundVoiceInput({
             })
           }
         }
+      }
+
+      if (!reduced && (e.liveDictating || tl)) {
 
         const at = (p: Particle, u: number) => {
           const q = u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2
@@ -645,7 +705,7 @@ export default function GlyphMoundVoiceInput({
             "inset 0 1px 0 color-mix(in oklab, var(--color-foreground) 6%, transparent), 0 0 0 1px color-mix(in oklab, var(--color-foreground) 8%, transparent), 0 16px 32px -12px color-mix(in oklab, black 45%, transparent)",
         }}
       >
-        {isControlled ? (
+        {isControlled && !liveDictating ? (
           <textarea
             value={value}
             onChange={(ev) => onChange?.(ev.target.value)}
@@ -655,7 +715,7 @@ export default function GlyphMoundVoiceInput({
                 onSubmit?.()
               }
             }}
-            placeholder={liveDictating ? listeningLabel : placeholder}
+            placeholder={placeholder}
             rows={2}
             className="relative z-10 w-full resize-none bg-transparent text-xs font-mono outline-none placeholder:text-[var(--color-muted-foreground)]"
             style={{
@@ -668,26 +728,42 @@ export default function GlyphMoundVoiceInput({
         ) : (
           <div
             className="absolute select-none"
-            style={{ left: 18, top: 15, right: 92, fontSize: 14, lineHeight: "19.5px", maxHeight: 78, overflow: "hidden" }}
+            style={{
+              left: compact ? 14 : 18,
+              top: compact ? 12 : 15,
+              right: 92,
+              fontSize: compact ? 12 : 14,
+              lineHeight: compact ? "18px" : "19.5px",
+              maxHeight: compact ? 60 : 78,
+              overflow: "hidden",
+            }}
             aria-live="polite"
           >
-            <span
-              ref={idlePhRef}
-              aria-hidden={phase !== "idle"}
-              className="pointer-events-none absolute left-0 top-0 whitespace-nowrap text-muted-foreground"
-              style={{ opacity: 1 }}
-            >
-              {placeholder}
-            </span>
-            <span
-              ref={listenPhRef}
-              aria-hidden
-              className="pointer-events-none absolute left-0 top-0 whitespace-nowrap text-muted-foreground"
-              style={{ opacity: 0 }}
-            >
-              {listeningLabel}
-            </span>
-            <p className="relative m-0" style={{ color: "color-mix(in oklab, var(--color-foreground) 92%, transparent)" }}>
+            {liveDictating && words.length === 0 ? (
+              <span className="pointer-events-none whitespace-nowrap text-xs font-mono text-[var(--color-muted-foreground)]">
+                {listeningLabel}
+              </span>
+            ) : !liveDictating ? (
+              <>
+                <span
+                  ref={idlePhRef}
+                  aria-hidden={phase !== "idle"}
+                  className="pointer-events-none absolute left-0 top-0 whitespace-nowrap text-muted-foreground"
+                  style={{ opacity: 1 }}
+                >
+                  {placeholder}
+                </span>
+                <span
+                  ref={listenPhRef}
+                  aria-hidden
+                  className="pointer-events-none absolute left-0 top-0 whitespace-nowrap text-muted-foreground"
+                  style={{ opacity: 0 }}
+                >
+                  {listeningLabel}
+                </span>
+              </>
+            ) : null}
+            <p className={`relative m-0 ${compact ? "font-mono" : ""}`} style={{ color: "color-mix(in oklab, var(--color-foreground) 92%, transparent)" }}>
               {words.map((wd, i) => (
                 <Fragment key={i}>
                   <span
@@ -695,7 +771,7 @@ export default function GlyphMoundVoiceInput({
                       wordRefs.current[i] = el
                     }}
                     className="inline-block"
-                    style={{ opacity: 0 }}
+                    style={{ opacity: liveDictating ? undefined : 0 }}
                   >
                     {wd}
                   </span>
