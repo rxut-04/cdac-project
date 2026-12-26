@@ -24,6 +24,7 @@ import { RepoMeetingsPanel } from "@/components/ui/repo-meetings-panel";
 import { RepoCollaboratorsPanel } from "@/components/ui/repo-collaborators-panel";
 import { NumberTicker } from "@/components/ui/number-ticker";
 import { Hourglass } from "@/components/ui/hourglass";
+import GlyphMoundVoiceInput from "@/components/ui/glyph-mound-voice-input";
 import {
   ArrowLeft,
   GitBranch,
@@ -2135,40 +2136,44 @@ export function RepoFileExplorer({
                     e.preventDefault();
                     handleAskRepo();
                   }}
-                  className="p-2.5 border-t border-border/40 bg-background/40 flex items-center gap-2"
+                  className="p-2.5 border-t border-border/40 bg-background/40"
                 >
-                  <input
-                    type="text"
+                  <GlyphMoundVoiceInput
+                    compact
+                    variant="glyph"
+                    autoPlay={false}
                     value={chatInput}
-                    onChange={(e) => setChatInput(e.target.value)}
-                    placeholder={selectedFile ? `Ask about ${selectedFile.path}...` : "Ask about this repo..."}
-                    className="flex-1 min-w-0 px-3 py-1.5 rounded-md border border-border/50 bg-foreground/5 text-xs text-foreground font-mono outline-none focus:border-border"
+                    onChange={setChatInput}
+                    onSubmit={() => handleAskRepo()}
+                    placeholder={selectedFile ? `Ask about ${selectedFile.path}...` : "Ask or dictate about this repo..."}
+                    rightAction={
+                      <ChromaticButton
+                        type="submit"
+                        disabled={chatLoading}
+                        title="Send"
+                        color="#b126ff"
+                        colorMode="spectrum"
+                        speed={0.7}
+                        paused={false}
+                        phase={0}
+                        feather={100}
+                        projectionScale={174.7}
+                        intensity={1.4}
+                        grain={0.105}
+                        seed={7}
+                        borderRadius={50}
+                        hoverEffect="brighten"
+                        entrance="blur-up"
+                        entranceSpeed={1}
+                        entranceBlur={10}
+                        entranceDistance={20}
+                        entranceScale={0.65}
+                        className="!min-w-0 !w-9 !h-9 !min-h-0 !p-0 shrink-0 disabled:opacity-40"
+                      >
+                        {chatLoading ? <Loader2 className="size-3.5 animate-spin" /> : <Send className="size-3.5" />}
+                      </ChromaticButton>
+                    }
                   />
-                  <ChromaticButton
-                    type="submit"
-                    disabled={chatLoading}
-                    title="Send"
-                    color="#b126ff"
-                    colorMode="spectrum"
-                    speed={0.7}
-                    paused={false}
-                    phase={0}
-                    feather={100}
-                    projectionScale={174.7}
-                    intensity={1.4}
-                    grain={0.105}
-                    seed={7}
-                    borderRadius={50}
-                    hoverEffect="brighten"
-                    entrance="blur-up"
-                    entranceSpeed={1}
-                    entranceBlur={10}
-                    entranceDistance={20}
-                    entranceScale={0.65}
-                    className="!min-w-0 !w-9 !h-9 !min-h-0 !p-0 shrink-0 disabled:opacity-40"
-                  >
-                    {chatLoading ? <Loader2 className="size-3.5 animate-spin" /> : <Send className="size-3.5" />}
-                  </ChromaticButton>
                 </form>
               </div>
             )}
