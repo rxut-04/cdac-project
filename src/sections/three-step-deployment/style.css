@@ -1,0 +1,27 @@
+@font-face{font-family:Roobert;src:url('https://assets.21st.dev/42nd/studio/87b69809cc7b638607d2c84e5ad20352224f214656bf870e974cb2585c55039c/roobert.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Roobert;src:url('https://assets.21st.dev/42nd/studio/87b69809cc7b638607d2c84e5ad20352224f214656bf870e974cb2585c55039c/roobert-light.woff2') format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Montreal;src:url('https://assets.21st.dev/42nd/studio/87b69809cc7b638607d2c84e5ad20352224f214656bf870e974cb2585c55039c/montreal.woff2') format('woff2');font-weight:400;font-display:swap}
+
+@scope (.three-step-deployment-root) {
+  :scope { isolation: isolate; }
+  :where(ol, ul) { list-style: revert; margin: revert; padding: revert; }
+  :where(img, svg) { max-width: none; }
+*{box-sizing:border-box}
+:scope{margin:0;background:#fff;color:#0d0d0d;font-family:Montreal,sans-serif}
+h2,h3,p{margin:0}
+.deployment-section{--column-size:calc(100vw / 16);display:flex;flex-direction:column;gap:8px;padding:80px var(--column-size)}
+h2{font-family:Roobert,sans-serif;font-size:clamp(36px,6.5vw,64px);line-height:105%;letter-spacing:-1.28px;font-weight:300}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(2 * var(--column-size));padding-top:60px}
+.step{display:flex;flex-direction:column;gap:32px;min-width:0}
+.step-copy{display:flex;flex-direction:column;gap:16px}
+.step-number{display:flex;align-items:center;justify-content:center;width:32px;height:32px;background:#8a05ff;color:#fff;font-size:18px;line-height:1.38;letter-spacing:.18px}
+.step-description{display:flex;flex-direction:column;gap:12px}
+h3{font-family:Roobert,sans-serif;font-size:32px;line-height:1.15;letter-spacing:-.8px;font-weight:400}
+p{font-size:18px;line-height:1.6;letter-spacing:.18px;color:#4d4d4d}
+.illustration{position:relative;aspect-ratio:9 / 10;width:100%;overflow:hidden}
+.illustration img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+@media(min-width:1024px) and (max-width:1279px){.steps{gap:var(--column-size)}}
+@media(max-width:1023px){.deployment-section{padding:64px 15px 48px;gap:48px}.steps{padding-top:0;gap:48px}}
+@media(max-width:767px){.steps{grid-template-columns:1fr}.illustration{max-width:100%}}
+:scope{-webkit-font-smoothing:antialiased}
+}

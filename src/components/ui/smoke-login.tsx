@@ -55,29 +55,29 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms)) as Promise<vo
 
 const THEMES: Record<Theme, Record<string, string>> = {
   light: {
-    "--bg": "#efede7",
-    "--paper": "#f7f6f2",
-    "--sheet": "#e6e3db",
-    "--ink": "#141513",
-    "--muted": "#6f716b",
-    "--line": "#dcd9d0",
-    "--field": "#fbfaf7",
-    "--accent": "#3f8f00",
-    "--btn": "#141513",
-    "--btn-ink": "#f7f6f2",
+    "--bg": "#fafafa",
+    "--paper": "#ffffff",
+    "--sheet": "#f0eff4",
+    "--ink": "#0d0d0d",
+    "--muted": "#666666",
+    "--line": "#e0e0e0",
+    "--field": "#ffffff",
+    "--accent": "#8500ff",
+    "--btn": "#0d0d0d",
+    "--btn-ink": "#ffffff",
     "--grain-blend": "multiply",
   },
   dark: {
-    "--bg": "#0c0d0c",
-    "--paper": "#121412",
-    "--sheet": "#1a1c1a",
-    "--ink": "#ecede8",
-    "--muted": "#8d908a",
-    "--line": "#262925",
-    "--field": "#161816",
-    "--accent": "#9dff3a",
-    "--btn": "#9dff3a",
-    "--btn-ink": "#0c0d0c",
+    "--bg": "#0b0b0d",
+    "--paper": "#121216",
+    "--sheet": "#1b1b22",
+    "--ink": "#f4f4f6",
+    "--muted": "#9494a0",
+    "--line": "#282832",
+    "--field": "#16161c",
+    "--accent": "#a855f7",
+    "--btn": "#8500ff",
+    "--btn-ink": "#ffffff",
     "--grain-blend": "soft-light",
   },
 };
@@ -97,7 +97,7 @@ export function SmokeLogin({
   loginHref = "#",
   onSwitchMode,
   onBackHome,
-  defaultTheme = "dark",
+  defaultTheme = "light",
   className,
   footer,
 }: SmokeLoginProps) {
@@ -372,33 +372,6 @@ export function SmokeLogin({
           <motion.p {...rise(3)} className="mt-3 text-[15px] text-[var(--muted)]">
             {resolvedSubtitle}
           </motion.p>
-
-          {!isSignUp && (
-            <motion.div
-              {...rise(3.3)}
-              className="mt-5 p-3 rounded-xl border border-[var(--line)] bg-[var(--field)] text-xs flex items-center justify-between gap-3 shadow-sm"
-            >
-              <div>
-                <div className="flex items-center gap-1.5 font-semibold text-[var(--ink)]">
-                  <span className="size-1.5 rounded-full bg-[var(--accent)]" />
-                  <span>Demo Credentials</span>
-                </div>
-                <p className="font-mono text-[11px] text-[var(--muted)] mt-0.5">
-                  alex@mygit.dev <span className="opacity-40">/</span> gitpassword123
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setEmailVal("alex@mygit.dev");
-                  setPwVal("gitpassword123");
-                }}
-                className="shrink-0 px-2.5 py-1 rounded-lg border border-[var(--line)] bg-[var(--paper)] text-[var(--ink)] text-[11px] font-medium hover:border-[var(--accent)] transition-all cursor-pointer"
-              >
-                Auto-fill
-              </button>
-            </motion.div>
-          )}
 
           <form onSubmit={handleSubmit} className="mt-7 space-y-4">
             {errorMsg && (
@@ -706,18 +679,18 @@ void main(){
   float wisp = smoothstep(.55, .75, f) * (1. - smoothstep(.75, .95, f)); // bright rims on the plumes
   float vein = (1. - smoothstep(.0, .04, abs(f - .58))) * smoothstep(.42, .62, r.y); // acid green thread along a plume edge
 
-  vec3 green = vec3(.62, 1., .23);
+  vec3 purple = vec3(.52, 0., 1.);
 
-  // light: ink smoke on paper
-  vec3 paper = vec3(.968, .964, .949);
-  vec3 lit = mix(paper, vec3(.07, .08, .07), smoke * .92);
-  lit = mix(lit, vec3(.36, .72, .02), vein * .7);
+  // light: ink smoke on crisp white paper with Render violet vein
+  vec3 paper = vec3(1., 1., 1.);
+  vec3 lit = mix(paper, vec3(.05, .05, .06), smoke * .9);
+  lit = mix(lit, purple, vein * .75);
   lit += (1. - smoke) * wisp * .03;
 
-  // dark: pale smoke in the dark, green glowing through it
-  vec3 night = mix(vec3(.04, .045, .04), vec3(.03, .035, .03), uv.y);
-  vec3 drk = night + vec3(.78, .8, .76) * smoke * .62 + vec3(.9) * wisp * .08;
-  drk += green * vein * .8;
+  // dark: pale smoke in the dark, violet glowing through it
+  vec3 night = mix(vec3(.04, .04, .05), vec3(.03, .03, .04), uv.y);
+  vec3 drk = night + vec3(.78, .78, .82) * smoke * .62 + vec3(.9) * wisp * .08;
+  drk += purple * vein * .85;
 
   vec3 col = mix(lit, drk, uDark);
   col += (hash(gl_FragCoord.xy + fract(t)) - .5) / 255.; // dither against banding

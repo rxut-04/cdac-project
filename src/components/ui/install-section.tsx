@@ -31,8 +31,8 @@ export function InstallSection() {
     <section id="install" className="w-full max-w-5xl mx-auto px-4 sm:px-6 scroll-mt-24">
       {/* Section Header */}
       <div className="text-center space-y-3 mb-8 sm:mb-10">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-neutral-200 dark:border-neutral-800 bg-white/70 dark:bg-neutral-900/70 backdrop-blur-md text-xs font-mono text-neutral-600 dark:text-neutral-400 shadow-xs">
-          <span className="size-1.5 rounded-full bg-[#c8ff29] dark:bg-[#b8ff3c]" />
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#e0e0e0] bg-white text-xs font-mono text-[#555] shadow-2xs">
+          <span className="size-1.5 rounded-full bg-[#8500ff]" />
           <span>Standalone Distribution</span>
         </div>
         <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-neutral-950 dark:text-white">
@@ -45,7 +45,7 @@ export function InstallSection() {
       </div>
 
       {/* Main Terminal Installer Card */}
-      <div className="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white/70 dark:bg-neutral-900/70 backdrop-blur-md p-6 sm:p-8 shadow-xl">
+      <div className="rounded-none border border-[#e0e0e0] bg-white p-6 sm:p-8 shadow-sm">
         {/* Minimalist OS Selector Tabs */}
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-neutral-200/80 dark:border-neutral-800/80 pb-4 mb-6">
           <div className="inline-flex items-center p-1 rounded-xl bg-neutral-100 dark:bg-neutral-800/60 border border-neutral-200/80 dark:border-neutral-700/60">
@@ -122,7 +122,7 @@ export function InstallSection() {
         <div className="mt-5 pt-5 border-t border-neutral-200/80 dark:border-neutral-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h3 className="text-xs sm:text-sm font-bold text-neutral-900 dark:text-white flex items-center gap-2">
-              <Terminal className="size-3.5 text-[#7db510] dark:text-[#b8ff3c]" />
+              <Terminal className="size-3.5 text-[#8500ff]" />
               <span>Download mygit Bash Desktop Terminal</span>
             </h3>
             <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">
@@ -141,7 +141,7 @@ export function InstallSection() {
             <a
               href="/downloads/mygit-bash.exe"
               download="mygit-bash.exe"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#c8ff29] dark:bg-[#b8ff3c] text-neutral-950 hover:opacity-90 transition-opacity shadow-xs border border-neutral-900/10"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#8500ff] text-white hover:bg-[#7000d9] transition-colors shadow-xs"
             >
               <Download className="size-3.5" />
               <span>Windows (.exe)</span>

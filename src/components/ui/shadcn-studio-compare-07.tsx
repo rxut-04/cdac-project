@@ -50,7 +50,7 @@ function Card({ className, ...props }: ComponentProps<"div">) {
     <div
       data-slot="card"
       className={cn(
-        "group/card bg-white/70 dark:bg-neutral-900/70 backdrop-blur-md text-foreground flex flex-col overflow-hidden overflow-x-auto touch-pan-x [-webkit-overflow-scrolling:touch] rounded-2xl border border-neutral-200 dark:border-neutral-800 text-sm shadow-xl",
+        "group/card bg-white text-[#0d0d0d] flex flex-col overflow-hidden overflow-x-auto touch-pan-x [-webkit-overflow-scrolling:touch] rounded-none border border-[#e0e0e0] text-sm shadow-sm",
         className
       )}
       {...props}
