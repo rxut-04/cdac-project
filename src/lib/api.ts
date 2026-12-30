@@ -746,3 +746,33 @@ export const collaborateApi = {
     return res.data;
   },
 };
+
+export interface NotionPageDTO {
+  id: number;
+  title: string;
+  icon?: string | null;
+  cover?: string | null;
+  favorite: boolean;
+  fullWidth: boolean;
+  blocksJson: string;
+  updatedAt?: string | null;
+}
+
+export const notionApi = {
+  list: async (): Promise<NotionPageDTO[]> => {
+    const res = await api.get("/notion-pages");
+    return res.data;
+  },
+  create: async (payload: Partial<NotionPageDTO>): Promise<NotionPageDTO> => {
+    const res = await api.post("/notion-pages", payload);
+    return res.data;
+  },
+  update: async (id: number, payload: Partial<NotionPageDTO>): Promise<NotionPageDTO> => {
+    const res = await api.put(`/notion-pages/${id}`, payload);
+    return res.data;
+  },
+  delete: async (id: number): Promise<{ deleted: boolean }> => {
+    const res = await api.delete(`/notion-pages/${id}`);
+    return res.data;
+  },
+};

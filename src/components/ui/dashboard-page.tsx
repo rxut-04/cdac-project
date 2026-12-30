@@ -11,6 +11,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar-1";
 import { Button } from "@/components/ui/button";
 import { DashboardReviewsTab } from "@/components/ui/dashboard-reviews-tab";
 import { DashboardWhiteboardsTab } from "@/components/ui/dashboard-whiteboards-tab";
+import { DashboardNotionTab } from "@/components/ui/dashboard-notion-tab";
 import { DashboardMeetingsTab } from "@/components/ui/dashboard-meetings-tab";
 import { DashboardCollaborateTab } from "@/components/ui/dashboard-collaborate-tab";
 import { DashboardCommandPalette } from "@/components/ui/dashboard-command-palette";
@@ -2471,6 +2472,10 @@ export function DashboardPage({
         return <DashboardWhiteboardsTab currentUsername={username} />;
       }
 
+      case "/notion": {
+        return <DashboardNotionTab currentUsername={username} />;
+      }
+
       case "/meetings": {
         return <DashboardMeetingsTab currentUsername={username} repos={repos} />;
       }
@@ -4108,6 +4113,16 @@ export function DashboardPage({
                   onClick={(e) => {
                     e.preventDefault();
                     navigateTab("/whiteboards");
+                  }}
+                />
+                <Sidebar001Item
+                  href="/notion"
+                  label="Notion Pages"
+                  isActive={active === "/notion"}
+                  isNew={true}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateTab("/notion");
                   }}
                 />
                 <Sidebar001Item
